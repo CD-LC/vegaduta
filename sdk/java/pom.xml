@@ -72,8 +72,8 @@
 
     <!-- Framework baselines. The adapters are built and tested against these; consumers may
          run newer patch versions. -->
-    <spring-boot.version>4.1.2</spring-boot.version>
-    <spring-ai.version>2.0.2</spring-ai.version>
+    <spring-boot.version>4.2.0</spring-boot.version>
+    <spring-ai.version>2.1.0</spring-ai.version>
 
     <jspecify.version>1.0.1</jspecify.version>
     <re2j.version>1.8</re2j.version>
@@ -87,11 +87,11 @@
     <maven-javadoc-plugin.version>3.12.0</maven-javadoc-plugin.version>
     <maven-enforcer-plugin.version>3.7.0</maven-enforcer-plugin.version>
     <maven-gpg-plugin.version>3.2.8</maven-gpg-plugin.version>
-    <flatten-maven-plugin.version>1.9.0</flatten-maven-plugin.version>
+    <flatten-maven-plugin.version>1.10.0</flatten-maven-plugin.version>
     <cyclonedx-maven-plugin.version>2.9.3</cyclonedx-maven-plugin.version>
     <japicmp-maven-plugin.version>0.27.0</japicmp-maven-plugin.version>
     <central-publishing-maven-plugin.version>0.12.0</central-publishing-maven-plugin.version>
-    <spotless.version>3.11.0</spotless.version>
+    <spotless.version>3.12.0</spotless.version>
     <!-- google-java-format does not run on JDK 17.0.20+ (a javac internal it calls
          changed), and Spotless 3.x enforces a minimum google-java-format per JVM
          (JVM 25+ needs >= 1.30.0). 1.30.x-1.35.x still crash on JDK 27 javac;
