@@ -5,4 +5,4 @@
 pytest==9.2.0
 # fastapi.testclient.TestClient is httpx-based - needed by tests/test_app.py
 # only; the image itself never imports httpx.
-httpx==0.28.1
+httpx==0.29.0
