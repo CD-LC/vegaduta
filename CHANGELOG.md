@@ -110,6 +110,7 @@ Release notes on GitHub are generated from the section for each version.
   window restarted when a counter returns to the amount just added). `app.governance.spend-controls.fail-mode=closed` (default
 ### Added
 ### Security
+- **npm lockfiles: known advisories cleared in `web/`, `core/mcp-toolchain` and `services/whatsapp-qr`.** cross-spawn 7.1.2, vite 8.3.8, minimatch 11.0.10 (eslint 10.15.0), parse5 8.1.1, protobufjs 7.6.6, semver 7.8.6 / 6.3.2, ws 8.23.4, hono 4.13.28 and axios 1.22.0. `tar` leaves the console's tree: only the old onnxruntime-node 1.21 under kokoro-js used it, in an install script, and kokoro-js now shares the 1.30.0 copy the console already installs.
 - **A failed `@PreAuthorize` returned HTTP 500 and recorded a platform issue** instead of 403, because nothing
 - **A local model's deferred turn is also lean on tools and skills.** It keeps only memory and the skill
 - **A local model's turn starts lean.** Turns on the install's own local model (Ollama pool row or a
