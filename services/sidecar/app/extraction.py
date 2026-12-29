@@ -18,6 +18,7 @@ sidecar process, means a parser crash/hang never takes down the core API
 serving every other tenant's requests; it only takes down this one
 request.
 """
+
 import base64
 import io
 import logging
@@ -63,7 +64,9 @@ _IMAGE_EXTENSIONS = {".png", ".jpg", ".jpeg", ".webp"}
 _GOOGLE_VISION_ANNOTATE_URL = "https://vision.googleapis.com/v1/images:annotate"
 
 
-def extract_text(filename: str, content: bytes, ocr_provider: str | None = None, ocr_api_key: str | None = None) -> str:  # noqa: E501
+def extract_text(
+    filename: str, content: bytes, ocr_provider: str | None = None, ocr_api_key: str | None = None
+) -> str:
     extension = _extension_of(filename)
     if extension == ".pdf":
         return _extract_pdf(content)
@@ -159,7 +162,9 @@ def _ocr_pdf_page_images(page) -> str:
             image = Image.open(io.BytesIO(image_file.data))
             image.load()
         except Exception as e:
-            logger.debug("Could not decode embedded PDF image %s: %s", getattr(image_file, "name", "?"), e)  # noqa: E501
+            logger.debug(
+                "Could not decode embedded PDF image %s: %s", getattr(image_file, "name", "?"), e
+            )
             continue
         try:
             texts.append(pytesseract.image_to_string(image))
@@ -168,7 +173,9 @@ def _ocr_pdf_page_images(page) -> str:
             # _extract_image draws. For the PDF fallback path we log rather
             # than raise: a text-layer PDF must never start failing just
             # because OCR (a best-effort enhancement here) is unavailable.
-            logger.warning("tesseract-ocr binary not found - scanned-PDF OCR fallback is unavailable on this deployment")  # noqa: E501
+            logger.warning(
+                "tesseract-ocr binary not found - scanned-PDF OCR fallback is unavailable on this deployment"  # noqa: E501
+            )
             return ""
         except Exception as e:
             logger.debug("OCR failed for an embedded PDF image: %s", e)
@@ -195,7 +202,9 @@ def _extract_docx(content: bytes) -> str:
     return "\n".join(parts)
 
 
-def _extract_image(content: bytes, ocr_provider: str | None = None, ocr_api_key: str | None = None) -> str:  # noqa: E501
+def _extract_image(
+    content: bytes, ocr_provider: str | None = None, ocr_api_key: str | None = None
+) -> str:
     try:
         image = Image.open(io.BytesIO(content))
         # Force a decode now, inside this try - Pillow is lazy by default
@@ -221,7 +230,9 @@ def _extract_image(content: bytes, ocr_provider: str | None = None, ocr_api_key:
         # Modeled on the Java side (OcrProvider enum) but no sidecar call is
         # implemented yet for these two - explicit log line, not a silent
         # no-op, then fall through to Tesseract exactly as if unconfigured.
-        logger.info("OCR provider %s has no sidecar implementation yet; using Tesseract", ocr_provider)  # noqa: E501
+        logger.info(
+            "OCR provider %s has no sidecar implementation yet; using Tesseract", ocr_provider
+        )
 
     try:
         text = pytesseract.image_to_string(image)

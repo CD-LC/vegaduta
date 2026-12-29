@@ -10,6 +10,7 @@ Run from sidecar/:  pytest tests/
 (pytest itself is a dev-only dependency - see requirements-dev.txt; it is
 deliberately NOT in requirements.txt so it never ships in the image.)
 """
+
 import io
 
 import pytest
@@ -30,6 +31,7 @@ from app.extraction import (
 )
 
 # --- chunking ---------------------------------------------------------------
+
 
 class TestChunkText:
     def test_short_text_is_a_single_chunk(self):
@@ -70,6 +72,7 @@ class TestChunkText:
 
 # --- embeddings registry (no model loading) ---------------------------------
 
+
 class TestModelRegistry:
     def test_default_key_is_registered_and_unchanged(self):
         # Changing the default would silently invalidate existing
@@ -90,7 +93,9 @@ class TestModelRegistry:
         # column's similarity math (embeddings.py raises at runtime, but the
         # registry should never contain such an entry in the first place).
         for key, (_repo, dims) in MODEL_REGISTRY.items():
-            assert dims <= STORAGE_DIMENSIONS, f"{key} native dims {dims} exceed {STORAGE_DIMENSIONS}"  # noqa: E501
+            assert dims <= STORAGE_DIMENSIONS, (
+                f"{key} native dims {dims} exceed {STORAGE_DIMENSIONS}"
+            )
 
     def test_resolve_model_key_defaults_and_validates(self):
         assert resolve_model_key(None) == DEFAULT_MODEL_KEY
@@ -101,6 +106,7 @@ class TestModelRegistry:
 
 
 # --- extraction -------------------------------------------------------------
+
 
 class TestExtraction:
     def test_extension_of_rejects_unsupported(self):
