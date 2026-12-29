@@ -6,6 +6,7 @@ import com.agenticai.core.tenancy.ExternalAccountProvider;
 import com.agenticai.core.tenancy.TenantResolutionService;
 import com.fasterxml.jackson.databind.JsonNode;
 import jakarta.annotation.PreDestroy;
+import java.sql.SQLException;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
@@ -58,6 +59,10 @@ public class WhatsAppQrReceiveService {
     static final String NOT_CONFIGURED =
             "WhatsApp bridge not configured: set APP_WHATSAPPQR_BRIDGE_URL and"
                     + " APP_WHATSAPPQR_BRIDGE_SECRET, then restart core";
+
+    static final String MISSING_TABLE =
+            "the linked tenant schema has no whatsapp_qr_connection table";
+    private static final String UNDEFINED_TABLE = "42P01";
 
     private final TenantResolutionService tenantResolutionService;
     private final WhatsAppQrConnectionRepository connectionRepository;
@@ -205,6 +210,17 @@ public class WhatsAppQrReceiveService {
                         receivers.remove(sessionKey, this);
                         return;
                     }
+                    if (isMissingTable(e)) {
+                        // The link outlived its tenant schema (a session can only be linked from a
+                        // schema that had the table). Retrying cannot bring it back.
+                        problems.put(sessionKey, MISSING_TABLE);
+                        log.warn(
+                                "WhatsApp QR receiving stopped for session {}: {}",
+                                sessionKey.substring(0, 8),
+                                MISSING_TABLE);
+                        receivers.remove(sessionKey, this);
+                        return;
+                    }
                     failures++;
                     if (failures >= PROBLEM_AFTER_FAILURES) {
                         problems.put(sessionKey, "WhatsApp bridge not reachable: " + brief(e));
@@ -310,6 +326,17 @@ public class WhatsAppQrReceiveService {
                 Thread.currentThread().interrupt();
             }
         }
+    }
+
+    private static boolean isMissingTable(Throwable e) {
+        Throwable cause = e;
+        for (int depth = 0; cause != null && depth < 20; depth++) {
+            if (cause instanceof SQLException sql && UNDEFINED_TABLE.equals(sql.getSQLState())) {
+                return true;
+            }
+            cause = cause.getCause();
+        }
+        return false;
     }
 
     private static String brief(RuntimeException e) {
