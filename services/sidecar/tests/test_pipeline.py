@@ -13,7 +13,11 @@ deliberately NOT in requirements.txt so it never ships in the image.)
 
 import io
 
+import pytesseract
 import pytest
+from PIL import Image
+from pypdf import PdfWriter, apply_configuration
+from pypdf.generic import DecodedStreamObject, DictionaryObject, NameObject
 
 from app.chunking import chunk_text
 from app.embeddings import (
@@ -28,7 +32,39 @@ from app.extraction import (
     _extract_docx,
     _extract_html,
     _extract_pdf,
+    extract_text,
 )
+
+
+def _text_pdf(*page_texts: str) -> bytes:
+    writer = PdfWriter()
+    for page_text in page_texts:
+        page = writer.add_blank_page(width=612, height=792)
+        font = DictionaryObject(
+            {
+                NameObject("/Type"): NameObject("/Font"),
+                NameObject("/Subtype"): NameObject("/Type1"),
+                NameObject("/BaseFont"): NameObject("/Helvetica"),
+            }
+        )
+        page[NameObject("/Resources")] = DictionaryObject(
+            {NameObject("/Font"): DictionaryObject({NameObject("/F1"): font})}
+        )
+        stream = DecodedStreamObject()
+        stream.set_data(f"BT /F1 12 Tf 72 720 Td ({page_text}) Tj ET".encode("ascii"))
+        page[NameObject("/Contents")] = writer._add_object(stream)
+    buffer = io.BytesIO()
+    writer.write(buffer)
+    return buffer.getvalue()
+
+
+def _scanned_pdf(*sizes: tuple[int, int]) -> bytes:
+    """One image-only page per size, the image embedded as a JPEG like a scanner does."""
+    first, *rest = [Image.new("RGB", size, "white") for size in sizes]
+    buffer = io.BytesIO()
+    first.save(buffer, "PDF", save_all=True, append_images=rest)
+    return buffer.getvalue()
+
 
 # --- chunking ---------------------------------------------------------------
 
@@ -165,8 +201,6 @@ class TestExtraction:
         # as a generic "no readable text" 400 - it must now say what the
         # actual problem (and remedy) is. A blank page has no text layer and
         # no embedded images, so the OCR fallback finds nothing either.
-        from pypdf import PdfWriter
-
         writer = PdfWriter()
         writer.add_blank_page(width=200, height=200)
         buffer = io.BytesIO()
@@ -174,6 +208,34 @@ class TestExtraction:
 
         with pytest.raises(ValueError, match="no text layer"):
             _extract_pdf(buffer.getvalue())
+
+    def test_pdf_text_layer_is_extracted_in_page_order(self):
+        first = "First page of the refund policy document"
+        second = "Second page lists the regional exceptions"
+
+        text = extract_text("policy.PDF", _text_pdf(first, second))
+
+        assert text == f"{first}\n\n{second}"
+
+    def test_scanned_pdf_pages_fall_back_to_ocr(self, monkeypatch):
+        # Tesseract itself is stubbed; pypdf listing and decoding the embedded
+        # scan is the real code path.
+        monkeypatch.setattr(pytesseract, "image_to_string", lambda image: f"scan {image.size}")
+
+        assert _extract_pdf(_scanned_pdf((400, 300))) == "scan (400, 300)"
+
+    def test_oversized_scan_is_skipped_without_losing_the_other_pages(self, monkeypatch):
+        # pypdf 7 raises LimitReachedError (not a ValueError, so a 500 from
+        # /extract) while fetching a JPEG over image_maximum_buffer_size.
+        monkeypatch.setattr(pytesseract, "image_to_string", lambda image: f"scan {image.size}")
+        content = _scanned_pdf((400, 300), (900, 900))
+
+        with apply_configuration(image_maximum_buffer_size=1_000_000):
+            text = _extract_pdf(content)
+            with pytest.raises(ValueError, match="no text layer"):
+                _extract_pdf(_scanned_pdf((900, 900)))
+
+        assert text.strip() == "scan (400, 300)"
 
     def test_corrupt_pdf_raises_a_clear_value_error(self):
         with pytest.raises(ValueError, match="Could not read PDF"):

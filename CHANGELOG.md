@@ -110,6 +110,7 @@ Release notes on GitHub are generated from the section for each version.
   window restarted when a counter returns to the amount just added). `app.governance.spend-controls.fail-mode=closed` (default
 ### Added
 ### Security
+- **The sidecar image ships pypdf 7.2.0 (was 6.21.4), fixing CVE-2026-150312** (High: excessive memory use from crafted CMap entries). pypdf 7 also refuses embedded JPEG scans that decode to more than 75 MB (for example a 600 dpi colour A4 page): `/extract` now logs and skips such an image instead of failing the whole PDF, so re-export very high-resolution scans at a lower resolution to have them OCR'd.
 - **A failed `@PreAuthorize` returned HTTP 500 and recorded a platform issue** instead of 403, because nothing
 - **A local model's deferred turn is also lean on tools and skills.** It keeps only memory and the skill
 - **A local model's turn starts lean.** Turns on the install's own local model (Ollama pool row or a

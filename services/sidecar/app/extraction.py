@@ -152,12 +152,22 @@ def _ocr_pdf_page_images(page) -> str:
     """
     try:
         images = page.images
+        image_ids = images.keys()
     except Exception as e:
         logger.debug("Could not enumerate embedded images on PDF page: %s", e)
         return ""
 
     texts: list[str] = []
-    for image_file in images:
+    for image_id in image_ids:
+        # pypdf decodes an image when it is fetched, not when it is listed, and
+        # raises for one over its buffer limit (since 7.0 that includes JPEG
+        # scans, e.g. a 600 dpi colour A4 page). Fetch inside the try, one at a
+        # time, so that image is skipped and the rest of the document survives.
+        try:
+            image_file = images[image_id]
+        except Exception as e:
+            logger.warning("Skipping embedded PDF image %s: %s", image_id, e)
+            continue
         try:
             image = Image.open(io.BytesIO(image_file.data))
             image.load()
