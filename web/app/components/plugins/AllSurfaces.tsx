@@ -80,16 +80,15 @@ export default function AllSurfaces({ catalog = null }: { catalog?: PluginCatalo
         {contactEmail ? (
           <>
             Write to{" "}
-            <a
-              href={`mailto:${contactEmail}`}
-              className="font-medium text-foreground underline underline-offset-2"
-            >
+            <a href={`mailto:${contactEmail}`} className="font-medium text-foreground underline underline-offset-2">
               {contactEmail}
             </a>{" "}
             and tell us what you use. It helps us decide what to finish first.
           </>
         ) : (
-          <>Open an issue on the project repository and tell us what you use. It helps us decide what to finish first.</>
+          <>
+            Open an issue on the project repository and tell us what you use. It helps us decide what to finish first.
+          </>
         )}
       </p>
     </section>

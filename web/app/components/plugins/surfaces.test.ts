@@ -4,7 +4,18 @@ import { applyCatalog, GROUP_ORDER, STATUS_LABEL, SURFACES, surfacesByGroup } fr
 describe("surfaces", () => {
   it("lists every plugin, app and wearable that exists in the repo", () => {
     const ids = SURFACES.map((s) => s.id);
-    for (const id of ["vscode", "jetbrains", "eclipse", "chrome", "edge", "android", "wear-os", "ios", "desktop-agent", "mcp-server"]) {
+    for (const id of [
+      "vscode",
+      "jetbrains",
+      "eclipse",
+      "chrome",
+      "edge",
+      "android",
+      "wear-os",
+      "ios",
+      "desktop-agent",
+      "mcp-server",
+    ]) {
       expect(ids, id).toContain(id);
     }
     expect(new Set(ids).size).toBe(ids.length);
@@ -40,7 +51,9 @@ describe("surfaces", () => {
   });
 
   it("marks only really obtainable things as available, and never the unbuilt iPhone app", () => {
-    const available = SURFACES.filter((s) => s.status === "available").map((s) => s.id).sort();
+    const available = SURFACES.filter((s) => s.status === "available")
+      .map((s) => s.id)
+      .sort();
     expect(available).toEqual(["chrome", "jetbrains", "mcp-server", "vscode"]);
     expect(SURFACES.find((s) => s.id === "ios")?.status).toBe("in-development");
   });

@@ -72,7 +72,10 @@ export const SURFACES: Surface[] = [
     status: "available",
     where: "Install it from the VS Code Marketplace or Open VSX. A build downloaded from this page can be older.",
     stores: [
-      { name: "VS Code Marketplace", url: "https://marketplace.visualstudio.com/items?itemName=vegaduta.vegaduta-vscode" },
+      {
+        name: "VS Code Marketplace",
+        url: "https://marketplace.visualstudio.com/items?itemName=vegaduta.vegaduta-vscode",
+      },
       { name: "Open VSX", url: "https://open-vsx.org/extension/vegaduta/vegaduta-vscode" },
     ],
   },
@@ -154,7 +157,7 @@ export const SURFACES: Surface[] = [
 ];
 
 export function surfacesByGroup(
-  surfaces: Surface[] = SURFACES,
+  surfaces: Surface[] = SURFACES
 ): Array<{ group: SurfaceGroup; label: string; items: Surface[] }> {
   return GROUP_ORDER.map((group) => ({
     group,
@@ -173,13 +176,13 @@ export function surfacesByGroup(
  */
 export function applyCatalog(
   surfaces: Surface[],
-  catalog: { plugins: Array<{ id: string; artifact: unknown | null }> } | null,
+  catalog: { plugins: Array<{ id: string; artifact: unknown | null }> } | null
 ): Surface[] {
   if (!catalog) return surfaces;
   const unpublished = new Set(catalog.plugins.filter((p) => !p.artifact).map((p) => p.id));
   return surfaces.map((s) =>
     s.status === "available" && !s.stores && unpublished.has(s.id)
       ? { ...s, status: "preview" as const, where: "Built, but no build is published to the download catalog yet." }
-      : s,
+      : s
   );
 }
