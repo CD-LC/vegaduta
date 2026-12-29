@@ -65,6 +65,9 @@ Release notes on GitHub are generated from the section for each version.
 - **code-intel: offline heuristic security scan.** New `GET /repos/{repo_id}/security-scan` and read-only MCP tool `security_scan` report hard-coded secrets (always redacted), dangerous sinks in Python/JS/TS/Java (command exec, eval, unsafe deserialization, SQL string building, weak crypto, disabled TLS verification) and a normalized dependency inventory (requirements, package.json/lock, pom.xml, go.mod). Deterministic, no network or LLM, tenant-scoped like the other analyses. It is a regex/entropy heuristic, not a replacement for CodeQL/gitleaks/Trivy, and does no CVE matching (an advisory-provider hook is provided for callers).
 - Release signing for the Setup app: the macOS `.dmg` (and a new `.pkg`) can be Developer ID signed, notarized and stapled, and the Windows `.exe` Authenticode-signed, by `release.yml` when the signing secrets are set. With none set the release builds what it built before. See `docs/maintainers/release-signing.md`.
 ### Fixed
+- **WhatsApp QR connections saved under older status names no longer fail every minute.** `PENDING` reads as disconnected and `CONNECTED` as active, so the receive loop and the status page work again. A receiver whose tenant schema has no `whatsapp_qr_connection` table now stops with one warning instead of retrying forever.
+- **`HotPathQueryBudgetIT` no longer depends on how fast the runner is (test only).** The 10 s free-mode flag cache could run out
+  between two measured turns and add one `platform_setting` read. The recorded budget is unchanged.
   "waiting for approval" (or counted a spent budget) when any tool result merely *contained* `"approval_parked"` /
   (`GET /api/knowledge/quarantine`, `POST .../{chunkId}/approve`, `.../reject`, `.../notes/approve|reject`; same
   (`app.guardrails.prompt-leak.mode=off`; even `warn`, which only counts and audits, appends a canary to the system prompt and
@@ -110,6 +113,8 @@ Release notes on GitHub are generated from the section for each version.
   window restarted when a counter returns to the amount just added). `app.governance.spend-controls.fail-mode=closed` (default
 ### Added
 ### Security
+- **The sidecar image ships pypdf 7.2.0 (was 6.21.4), fixing CVE-2026-150312** (High: excessive memory use from crafted CMap entries). pypdf 7 also refuses embedded JPEG scans that decode to more than 75 MB (for example a 600 dpi colour A4 page): `/extract` now logs and skips such an image instead of failing the whole PDF, so re-export very high-resolution scans at a lower resolution to have them OCR'd.
+- **npm lockfiles: known advisories cleared in `web/`, `core/mcp-toolchain` and `services/whatsapp-qr`.** cross-spawn 7.1.2, vite 8.3.8, minimatch 11.0.10 (eslint 10.15.0), parse5 8.1.1, protobufjs 7.6.6, semver 7.8.6 / 6.3.2, ws 8.23.4, hono 4.13.28 and axios 1.22.0. `tar` leaves the console's tree: only the old onnxruntime-node 1.21 under kokoro-js used it, in an install script, and kokoro-js now shares the 1.30.0 copy the console already installs.
 - **A failed `@PreAuthorize` returned HTTP 500 and recorded a platform issue** instead of 403, because nothing
 - **A local model's deferred turn is also lean on tools and skills.** It keeps only memory and the skill
 - **A local model's turn starts lean.** Turns on the install's own local model (Ollama pool row or a
