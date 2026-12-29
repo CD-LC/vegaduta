@@ -1,9 +1,8 @@
 package com.agenticai.core.omnichannel.whatsappqr;
 
 import jakarta.persistence.Column;
+import jakarta.persistence.Convert;
 import jakarta.persistence.Entity;
-import jakarta.persistence.EnumType;
-import jakarta.persistence.Enumerated;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
@@ -33,7 +32,7 @@ public class WhatsAppQrConnection {
     @Column(name = "session_key", nullable = false, unique = true, length = 64)
     private String sessionKey;
 
-    @Enumerated(EnumType.STRING)
+    @Convert(converter = WhatsAppQrStatusConverter.class)
     @Column(nullable = false, length = 16)
     private WhatsAppQrStatus status;
 
