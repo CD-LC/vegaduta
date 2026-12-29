@@ -66,6 +66,8 @@ Release notes on GitHub are generated from the section for each version.
 - Release signing for the Setup app: the macOS `.dmg` (and a new `.pkg`) can be Developer ID signed, notarized and stapled, and the Windows `.exe` Authenticode-signed, by `release.yml` when the signing secrets are set. With none set the release builds what it built before. See `docs/maintainers/release-signing.md`.
 ### Fixed
 - **WhatsApp QR connections saved under older status names no longer fail every minute.** `PENDING` reads as disconnected and `CONNECTED` as active, so the receive loop and the status page work again. A receiver whose tenant schema has no `whatsapp_qr_connection` table now stops with one warning instead of retrying forever.
+- **`HotPathQueryBudgetIT` no longer depends on how fast the runner is (test only).** The 10 s free-mode flag cache could run out
+  between two measured turns and add one `platform_setting` read. The recorded budget is unchanged.
   "waiting for approval" (or counted a spent budget) when any tool result merely *contained* `"approval_parked"` /
   (`GET /api/knowledge/quarantine`, `POST .../{chunkId}/approve`, `.../reject`, `.../notes/approve|reject`; same
   (`app.guardrails.prompt-leak.mode=off`; even `warn`, which only counts and audits, appends a canary to the system prompt and
