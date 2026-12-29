@@ -16,8 +16,8 @@ of the console, whose status list comes from `web/app/components/plugins/surface
 
 | Surface | What it does | Status | How you get it |
 |---|---|---|---|
-| VS Code | Chat with agents, run workflows, explain/fix/refactor selected code, a coding agent that asks before every edit and command | Available | Download from the console's `/plugins` page and install from the file. Not on the VS Code Marketplace yet |
-| JetBrains IDEs | The same chat, workflow runs and code actions in IntelliJ IDEA, PyCharm, WebStorm, GoLand and other IntelliJ-based IDEs, with inline completions | Available | Download from `/plugins`, install from disk. Not on the JetBrains Marketplace yet |
+| VS Code | Chat with agents, run workflows, explain/fix/refactor selected code, a coding agent that asks before every edit and command | Available | [VS Code Marketplace](https://marketplace.visualstudio.com/items?itemName=vegaduta.vegaduta-vscode), [Open VSX](https://open-vsx.org/extension/vegaduta/vegaduta-vscode), or the console's `/plugins` page |
+| JetBrains IDEs | The same chat, workflow runs and code actions in IntelliJ IDEA, PyCharm, WebStorm, GoLand and other IntelliJ-based IDEs, with inline completions | Available | [JetBrains Marketplace](https://plugins.jetbrains.com/plugin/33539-vegaduta), or download from `/plugins` and install from disk |
 | Chrome | Side panel: ask about a page or selection, run a workflow, a browser agent that asks before it clicks or types | Available | Download from `/plugins`. Not on the Chrome Web Store yet |
 | Eclipse | Chat plus explain, fix, refactor, tests, docs and review commands; no coding agent | Preview | Built, not offered for download |
 | Microsoft Edge | The Chrome extension packaged for Edge | Preview | Not submitted to Edge Add-ons |
@@ -28,10 +28,10 @@ of the console, whose status list comes from `web/app/components/plugins/surface
 | MCP server | Use your agents, workflows and knowledge base from any MCP client | Available | Part of every workspace: `/mcp` (Streamable HTTP), scoped API key |
 
 "Available" means you can get it now. Everything else says plainly what is and is not ready; if
-a status changes, update `surfaces.ts` and this table together. The VS Code, JetBrains and Chrome
-rows say "Available" only when this deployment has published a build to its plugin catalog; when it
-has not, the page shows them as Preview ("Built, but no build is published to the download catalog
-yet.").
+a status changes, update `surfaces.ts` and this table together. The Chrome row says "Available" only
+when this deployment has published a build to its plugin catalog; when it has not, the page shows it
+as Preview ("Built, but no build is published to the download catalog yet."). VS Code and JetBrains
+stay "Available" because their stores carry a build regardless.
 
 The VegaDūta platform itself (the Setup app for macOS, Windows and Linux, container images, the
 Helm chart and the SDKs) is not on this page: the public `/downloads` page lists the installers of

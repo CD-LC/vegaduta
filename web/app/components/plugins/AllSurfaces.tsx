@@ -53,6 +53,22 @@ export default function AllSurfaces({ catalog = null }: { catalog?: PluginCatalo
                     s.where
                   )}
                 </p>
+                {s.stores && (
+                  <ul className="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-xs">
+                    {s.stores.map((store) => (
+                      <li key={store.url}>
+                        <a
+                          href={store.url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="font-medium underline underline-offset-2 hover:text-primary"
+                        >
+                          {store.name}
+                        </a>
+                      </li>
+                    ))}
+                  </ul>
+                )}
               </li>
             ))}
           </ul>
