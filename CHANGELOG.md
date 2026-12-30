@@ -70,6 +70,8 @@ Release notes on GitHub are generated from the section for each version.
 - web: the sign-up page no longer warns that agents become read-only after 24 hours while free mode is on,
   where nothing is locked.
 - **WhatsApp QR connections saved under older status names no longer fail every minute.** `PENDING` reads as disconnected and `CONNECTED` as active, so the receive loop and the status page work again. A receiver whose tenant schema has no `whatsapp_qr_connection` table now stops with one warning instead of retrying forever.
+- web: clicking a link right after editing an agent's behavior settings now always asks before discarding the
+  changes.
 - **`HotPathQueryBudgetIT` no longer depends on how fast the runner is (test only).** The 10 s free-mode flag cache could run out
   between two measured turns and add one `platform_setting` read. The recorded budget is unchanged.
   "waiting for approval" (or counted a spent budget) when any tool result merely *contained* `"approval_parked"` /
