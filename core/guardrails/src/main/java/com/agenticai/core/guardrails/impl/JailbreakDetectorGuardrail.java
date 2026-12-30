@@ -152,6 +152,14 @@ public class JailbreakDetectorGuardrail implements ContentGuardrail {
      * first; see {@link PatternSets}). The English file holds exactly the patterns this class compiled before they
      * moved; each is bounded with {@link #GAP}.
      */
+    /**
+     * The delimiter lines {@code Spotlight#wrap} puts around retrieved documents. They match the
+     * "&lt;&lt;&lt;...&gt;&gt;&gt;" rule, which refused every agent reading a knowledge step's output. Only this
+     * exact form is ignored; the text between the lines is still scanned.
+     */
+    private static final Pattern SPOTLIGHT_DELIMITER =
+            Pattern.compile("<<<(?:END_)?UNTRUSTED_DATA id=[0-9a-f]{8}>>>");
+
     private static final List<Pattern> JAILBREAK_PATTERNS = PatternSets.localized("jailbreak", Map.of("GAP", GAP)).stream()
         .map(PatternSets.Entry::pattern)
         .toList();
@@ -179,6 +187,7 @@ public class JailbreakDetectorGuardrail implements ContentGuardrail {
 
         // Defensive, independent of any caller's validation - see MAX_SCANNED_CHARS.
         // The window is read per call: a workspace or agent may widen it (never narrow it) in the settings catalog.
+        content = SPOTLIGHT_DELIMITER.matcher(content).replaceAll(" ");
         int maxScannedChars = GuardrailSettings.jailbreakMaxScannedChars(tuning);
         String scanned = content.length() > maxScannedChars
             ? content.substring(0, maxScannedChars)
