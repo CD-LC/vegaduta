@@ -115,6 +115,8 @@ Release notes on GitHub are generated from the section for each version.
   under `.../memories/shared`). Quarantined rows are evicted first when a memory cap is hit and never reach graph memory.
   untrusted content, or whose taint state cannot be read, is stored `QUARANTINED`: it is not recalled or injected into
   window restarted when a counter returns to the amount just added). `app.governance.spend-controls.fail-mode=closed` (default
+- web: public pages (glossary, workflow recipes, hub articles, contact, terms) no longer link to pricing,
+  comparison and policy pages that the open-source site mode redirects to the home page.
 ### Added
 ### Security
 - **The sidecar image ships pypdf 7.2.0 (was 6.21.4), fixing CVE-2026-150312** (High: excessive memory use from crafted CMap entries). pypdf 7 also refuses embedded JPEG scans that decode to more than 75 MB (for example a 600 dpi colour A4 page): `/extract` now logs and skips such an image instead of failing the whole PDF, so re-export very high-resolution scans at a lower resolution to have them OCR'd.
