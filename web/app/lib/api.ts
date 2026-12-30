@@ -41,6 +41,7 @@ import { researchApi } from "./api/research";
 import { tutorApi } from "./api/tutor";
 import { agentImportApi } from "./api/agentImport";
 import { agentBundlesApi } from "./api/agentBundles";
+import { useCasesApi } from "./api/useCases";
 import { skillSecurityApi } from "./api/skillSecurity";
 import { mcpExposureApi } from "./api/mcpExposure";
 import { mcpAppsApi } from "./api/mcpApps";
@@ -95,6 +96,7 @@ export const api = {
   ...tutorApi,
   ...agentImportApi,
   ...agentBundlesApi,
+  ...useCasesApi,
   ...skillSecurityApi,
   ...mcpExposureApi,
   ...mcpAppsApi,

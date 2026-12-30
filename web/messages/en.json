@@ -16889,6 +16889,7 @@
     "whatsappReplyWithApprovalWorkflowTagline": "Drafts a reply to each inbound WhatsApp message and waits for your approval before anything is sent."
   },
   "workflowTemplatesPage": {
+    "useCasesLinkText": "Or install a ready-to-run use case with sample data.",
     "agentsToAssign": "{count} agent(s) to assign",
     "allCategories": "All ({count})",
     "categoryFilterLabel": "Filter templates by category",
@@ -20811,5 +20812,23 @@
     "s12": "is a real workflow, built and shared by its owner on",
     "s13": "is a workflow you can run, shared by",
     "s14": "Opening this shared workflow…"
+  },
+  "useCases": {
+    "eyebrow": "Use cases",
+    "title": "Ready-to-run use cases",
+    "subtitle": "Install one, then run it with sample data. Nothing is sent, paid or executed: results wait for you to review.",
+    "loading": "Loading use cases",
+    "install": "Install",
+    "installing": "Installing",
+    "installed": "Installed in your workspace.",
+    "openWorkflow": "Open the workflow",
+    "sampleLabel": "Sample data",
+    "run": "Run with this sample",
+    "running": "Starting",
+    "viewRun": "Follow the run",
+    "approvals": "Open approvals",
+    "errLoad": "Could not load the use cases.",
+    "errAction": "That did not work. Try again.",
+    "listedAs": "Back to workflow templates"
   }
 }
