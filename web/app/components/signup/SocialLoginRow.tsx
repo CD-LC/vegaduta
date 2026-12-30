@@ -111,19 +111,22 @@ export default function SocialLoginRow({ label }: { label?: any }) {
         {resolvedLabel}
         <span className="h-px flex-1 bg-border" />
       </div>
-      <div className="grid gap-2.5" style={{ gridTemplateColumns: `repeat(${providers.length}, minmax(0, 1fr))` }}>
+      {/* Wraps rather than sharing the width in fixed columns: on a phone, three equal columns cut "Google" and
+          "Microsoft" off. */}
+      <div className="flex flex-wrap gap-2.5">
         {providers.map(({ alias, label: providerLabel, Icon, chip }) => (
           <Button
             key={alias}
             variant="outline"
             size="sm"
+            className="flex-1"
             aria-label={t("socialContinueWith", { provider: providerLabel })}
             onClick={() => auth.login({ idpHint: alias, redirectUri: `${window.location.origin}/` })}
           >
             <span className={chip ? "grid size-4 place-items-center rounded-sm bg-white" : "inline-flex"} aria-hidden="true">
               <Icon />
             </span>
-            <span className="truncate">{providerLabel}</span>
+            <span>{providerLabel}</span>
           </Button>
         ))}
       </div>

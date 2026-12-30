@@ -54,9 +54,9 @@
     box-shadow 150ms ease;
 }
 
-/* icon-prefixed fields keep room for the glyph (Tailwind pl-9 would lose to
+/* icon-prefixed fields keep room for the glyph (Tailwind ps-9 would lose to
    the unlayered padding above) */
-.auth-card .relative > input.pl-9 {
+.auth-card .relative > input.ps-9 {
   padding-inline-start: 2.5rem;
 }
 
