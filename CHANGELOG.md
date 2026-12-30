@@ -67,9 +67,15 @@ Release notes on GitHub are generated from the section for each version.
 ### Fixed
 - web: on phones, the sign-in email field no longer draws its icon over the placeholder, and the Google and
   Microsoft buttons on sign-in and sign-up are no longer cut off.
+- web: the landing header now shows its navigation links on phones, in a scrollable row; they were hidden with
+  no menu in their place.
 - **`/plugins` no longer says the VS Code and JetBrains plugins are not on their marketplaces.** Both are listed; the page and the docs now link to the VS Code Marketplace, Open VSX and the JetBrains Marketplace.
 - **Keycloak no longer crash-loops on a fresh Helm install.** The chart separated the web client's two post-logout redirect URIs with a space; Keycloak expects `##` and refused the realm import (`A post-logout redirect URI is not a valid URI`). A realm that was already imported is not changed by upgrading: fix the client's post-logout URIs in the Keycloak admin console.
+- web: the sign-up page no longer warns that agents become read-only after 24 hours while free mode is on,
+  where nothing is locked.
 - **WhatsApp QR connections saved under older status names no longer fail every minute.** `PENDING` reads as disconnected and `CONNECTED` as active, so the receive loop and the status page work again. A receiver whose tenant schema has no `whatsapp_qr_connection` table now stops with one warning instead of retrying forever.
+- web: clicking a link right after editing an agent's behavior settings now always asks before discarding the
+  changes.
 - **`HotPathQueryBudgetIT` no longer depends on how fast the runner is (test only).** The 10 s free-mode flag cache could run out
   between two measured turns and add one `platform_setting` read. The recorded budget is unchanged.
   "waiting for approval" (or counted a spent budget) when any tool result merely *contained* `"approval_parked"` /
@@ -115,6 +121,8 @@ Release notes on GitHub are generated from the section for each version.
   under `.../memories/shared`). Quarantined rows are evicted first when a memory cap is hit and never reach graph memory.
   untrusted content, or whose taint state cannot be read, is stored `QUARANTINED`: it is not recalled or injected into
   window restarted when a counter returns to the amount just added). `app.governance.spend-controls.fail-mode=closed` (default
+- web: public pages (glossary, workflow recipes, hub articles, contact, terms) no longer link to pricing,
+  comparison and policy pages that the open-source site mode redirects to the home page.
 ### Added
 ### Security
 - **The sidecar image ships pypdf 7.2.0 (was 6.21.4), fixing CVE-2026-150312** (High: excessive memory use from crafted CMap entries). pypdf 7 also refuses embedded JPEG scans that decode to more than 75 MB (for example a 600 dpi colour A4 page): `/extract` now logs and skips such an image instead of failing the whole PDF, so re-export very high-resolution scans at a lower resolution to have them OCR'd.
