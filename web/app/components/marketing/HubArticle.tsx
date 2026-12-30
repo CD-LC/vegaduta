@@ -6,6 +6,7 @@ import BrandName from "../BrandName";
 import { HUB_DATES, type HubPage } from "../../lib/seo-hub";
 import { SITE_URL } from "../../lib/site-url";
 import { filterBillingItems } from "../../lib/billing-flag";
+import { isServedHref } from "../../lib/siteMode";
 import JsonLd from "../JsonLd";
 
 // "2026-09-17" -> "17 September 2026". Fixed locale + UTC so the server render
@@ -67,6 +68,7 @@ export default function HubArticle({
   baseLabel: string;
 }) {
   const pageUrl = `${BASE}${basePath}/${page.slug}`;
+  const related = filterBillingItems(page.related).filter((r) => isServedHref(r.href));
   const hubDates = HUB_DATES[basePath];
   const published = hubDates?.published;
   const updated = page.updated ?? hubDates?.updated;
@@ -342,11 +344,11 @@ export default function HubArticle({
         </section>
 
         {/* Related pages */}
-        {filterBillingItems(page.related).length > 0 ? (
+        {related.length > 0 ? (
           <section className="mt-12">
             <SectionLabel>Related</SectionLabel>
             <ul className="mt-3 space-y-2">
-              {filterBillingItems(page.related).map((r) => (
+              {related.map((r) => (
                 <li key={r.href}>
                   <Link
                     href={r.href}
@@ -377,15 +379,17 @@ export default function HubArticle({
                 </Link>
               </li>
             ))}
-            <li>
-              <Link
-                href="/why-vegaduta"
-                className="inline-flex items-center gap-1.5 text-sm font-medium text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
-              >
-                <Lightbulb className="size-4" aria-hidden="true" />
-                Why VegaDūta
-              </Link>
-            </li>
+            {isServedHref("/why-vegaduta") ? (
+              <li>
+                <Link
+                  href="/why-vegaduta"
+                  className="inline-flex items-center gap-1.5 text-sm font-medium text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
+                >
+                  <Lightbulb className="size-4" aria-hidden="true" />
+                  Why VegaDūta
+                </Link>
+              </li>
+            ) : null}
             <li>
               <Link
                 href="/docs"

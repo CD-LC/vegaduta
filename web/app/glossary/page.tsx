@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
+import { isServedHref } from "../lib/siteMode";
 import { ArrowRight } from "lucide-react";
 import BrandName from "../components/BrandName";
 import { GLOSSARY, GLOSSARY_DATES } from "./glossary-data";
@@ -190,13 +191,15 @@ export default function GlossaryPage() {
                   On <BrandName />
                 </h3>
                 <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{t.onVegaDuta}</p>
-                <Link
-                  href={t.learnMore.href}
-                  className="mt-3 inline-flex items-center gap-1.5 text-sm font-medium text-primary underline-offset-4 hover:underline"
-                >
-                  {t.learnMore.label}
-                  <ArrowRight className="size-3.5" aria-hidden="true" />
-                </Link>
+                {isServedHref(t.learnMore.href) && (
+                  <Link
+                    href={t.learnMore.href}
+                    className="mt-3 inline-flex items-center gap-1.5 text-sm font-medium text-primary underline-offset-4 hover:underline"
+                  >
+                    {t.learnMore.label}
+                    <ArrowRight className="size-3.5" aria-hidden="true" />
+                  </Link>
+                )}
               </div>
             </section>
           ))}
