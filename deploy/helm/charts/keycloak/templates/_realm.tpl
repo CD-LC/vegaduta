@@ -12,8 +12,10 @@
 {{- /* The admin host is one of web's redirect URIs because the merged
   platform-admin console (was web-admin) is served by the same web app on
   admin.<domain> via ingress.extraHostKeys. The separate $adm client is
-  kept for installs that still run the legacy console. */ -}}
-{{- $web := dict "clientId" ($o.webClientId | default "agentic-ai-web") "name" "VegaDuta web console" "protocol" "openid-connect" "publicClient" true "standardFlowEnabled" true "directAccessGrantsEnabled" false "redirectUris" (concat (list (printf "%s/*" $app) (printf "%s/*" $admin)) ($r.extraRedirectUris | default list)) "webOrigins" (concat (list $app $admin) ($r.extraWebOrigins | default list)) "attributes" (dict "pkce.code.challenge.method" "S256" "post.logout.redirect.uris" (printf "%s/* %s/*" $app $admin)) "protocolMappers" (list $tenantMapper) -}}
+  kept for installs that still run the legacy console.
+  Keycloak separates several post-logout redirect URIs with "##". A space
+  makes one invalid URI and the realm import, so Keycloak, fails to start. */ -}}
+{{- $web := dict "clientId" ($o.webClientId | default "agentic-ai-web") "name" "VegaDuta web console" "protocol" "openid-connect" "publicClient" true "standardFlowEnabled" true "directAccessGrantsEnabled" false "redirectUris" (concat (list (printf "%s/*" $app) (printf "%s/*" $admin)) ($r.extraRedirectUris | default list)) "webOrigins" (concat (list $app $admin) ($r.extraWebOrigins | default list)) "attributes" (dict "pkce.code.challenge.method" "S256" "post.logout.redirect.uris" (printf "%s/*##%s/*" $app $admin)) "protocolMappers" (list $tenantMapper) -}}
 {{- $adm := dict "clientId" ($o.adminClientId | default "agentic-ai-platform-admin") "name" "VegaDuta platform-admin console" "protocol" "openid-connect" "publicClient" true "standardFlowEnabled" true "directAccessGrantsEnabled" false "redirectUris" (list (printf "%s/*" $admin)) "webOrigins" (list $admin) "attributes" (dict "pkce.code.challenge.method" "S256" "post.logout.redirect.uris" (printf "%s/*" $admin)) -}}
 {{- $roles := list
   (dict "name" "tenant-admin" "description" "Full admin over their own tenant.")
