@@ -67,6 +67,7 @@ Release notes on GitHub are generated from the section for each version.
 ### Fixed
 - web: the landing header now shows its navigation links on phones, in a scrollable row; they were hidden with
   no menu in their place.
+- The Labeler workflow runs again: it moved from `pull_request_target`, which GitHub now blocks by default in public repositories (`startup_failure`), to `pull_request`. Pull requests from forks are no longer labeled automatically.
 - **`/plugins` no longer says the VS Code and JetBrains plugins are not on their marketplaces.** Both are listed; the page and the docs now link to the VS Code Marketplace, Open VSX and the JetBrains Marketplace.
 - **Keycloak no longer crash-loops on a fresh Helm install.** The chart separated the web client's two post-logout redirect URIs with a space; Keycloak expects `##` and refused the realm import (`A post-logout redirect URI is not a valid URI`). A realm that was already imported is not changed by upgrading: fix the client's post-logout URIs in the Keycloak admin console.
 - web: the sign-up page no longer warns that agents become read-only after 24 hours while free mode is on,
