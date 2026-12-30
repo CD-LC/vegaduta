@@ -102,8 +102,20 @@ export default function GlossaryPage() {
       </div>
 
       <div className="mx-auto w-full max-w-4xl px-5 py-10 sm:px-8 sm:py-14">
-        <Link href="/" className="brand-name flex items-center gap-2.5 text-lg font-semibold tracking-tight" aria-label="VegaDūta home">
-          <Image src="/logo-mark.png" alt="" height={32} width={44} className="h-8 w-auto object-contain" style={{ height: 32, width: "auto" }} draggable={false} />
+        <Link
+          href="/"
+          className="brand-name flex items-center gap-2.5 text-lg font-semibold tracking-tight"
+          aria-label="VegaDūta home"
+        >
+          <Image
+            src="/logo-mark.png"
+            alt=""
+            height={32}
+            width={44}
+            className="h-8 w-auto object-contain"
+            style={{ height: 32, width: "auto" }}
+            draggable={false}
+          />
           <span>
             Vega<span className="text-primary">Dūta</span>
           </span>
@@ -115,10 +127,9 @@ export default function GlossaryPage() {
             Agentic AI, in plain terms
           </h1>
           <p className="max-w-3xl text-sm leading-relaxed text-muted-foreground sm:text-base">
-            {GLOSSARY.length} terms you meet when you build AI agents, each defined the way the
-            field uses it — not the way a vendor would like it used — and each linked to its
-            primary source. How <BrandName /> relates to a term is kept in a separate, labelled
-            line, so the definition stays a definition.
+            {GLOSSARY.length} terms you meet when you build AI agents, each defined the way the field uses it — not the
+            way a vendor would like it used — and each linked to its primary source. How <BrandName /> relates to a term
+            is kept in a separate, labelled line, so the definition stays a definition.
           </p>
           <p className="text-xs text-muted-foreground">
             By the <BrandName /> team · Last updated{" "}
@@ -131,10 +142,7 @@ export default function GlossaryPage() {
           <ul className="flex flex-wrap gap-x-5 gap-y-2">
             {GLOSSARY.map((t) => (
               <li key={t.id}>
-                <a
-                  href={`#${t.id}`}
-                  className="text-sm font-medium text-primary underline-offset-4 hover:underline"
-                >
+                <a href={`#${t.id}`} className="text-sm font-medium text-primary underline-offset-4 hover:underline">
                   {t.term}
                 </a>
               </li>
@@ -149,19 +157,13 @@ export default function GlossaryPage() {
                 {t.question}
               </h2>
               {t.alsoKnownAs && t.alsoKnownAs.length > 0 ? (
-                <p className="mt-1 text-xs text-muted-foreground">
-                  Also called: {t.alsoKnownAs.join(", ")}
-                </p>
+                <p className="mt-1 text-xs text-muted-foreground">Also called: {t.alsoKnownAs.join(", ")}</p>
               ) : null}
 
               {/* The definition: first, alone, and complete without context. */}
-              <p className="mt-3 max-w-3xl text-sm leading-relaxed text-foreground sm:text-base">
-                {t.definition}
-              </p>
+              <p className="mt-3 max-w-3xl text-sm leading-relaxed text-foreground sm:text-base">{t.definition}</p>
               {t.detail ? (
-                <p className="mt-3 max-w-3xl text-sm leading-relaxed text-muted-foreground sm:text-base">
-                  {t.detail}
-                </p>
+                <p className="mt-3 max-w-3xl text-sm leading-relaxed text-muted-foreground sm:text-base">{t.detail}</p>
               ) : null}
 
               {t.sources.length > 0 ? (
@@ -206,12 +208,9 @@ export default function GlossaryPage() {
         </div>
 
         <section className="mt-6 rounded-xl border border-border bg-card p-6 sm:p-8">
-          <h2 className="text-lg font-semibold tracking-tight text-foreground">
-            See the terms working together
-          </h2>
+          <h2 className="text-lg font-semibold tracking-tight text-foreground">See the terms working together</h2>
           <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted-foreground">
-            The sandbox provisions a real tenant — describe an agent in one sentence and test it,
-            no account, no card.
+            The sandbox provisions a real tenant — describe an agent in one sentence and test it, no account, no card.
           </p>
           <div className="mt-5 flex flex-wrap items-center gap-3">
             <Link

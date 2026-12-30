@@ -1,7 +1,19 @@
 import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { ArrowRight, BookOpen, Brain, ChevronRight, GraduationCap, Home, LayoutTemplate, Layers, Lightbulb, Plug, type LucideIcon } from "lucide-react";
+import {
+  ArrowRight,
+  BookOpen,
+  Brain,
+  ChevronRight,
+  GraduationCap,
+  Home,
+  LayoutTemplate,
+  Layers,
+  Lightbulb,
+  Plug,
+  type LucideIcon,
+} from "lucide-react";
 import BrandName from "../BrandName";
 import { HUB_DATES, type HubPage } from "../../lib/seo-hub";
 import { SITE_URL } from "../../lib/site-url";
@@ -40,11 +52,7 @@ function formatDate(iso: string): string {
 const BASE = SITE_URL;
 
 function SectionLabel({ children }: { children: ReactNode }) {
-  return (
-    <h2 className="text-[11px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
-      {children}
-    </h2>
-  );
+  return <h2 className="text-[11px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">{children}</h2>;
 }
 
 // The four hub indexes, cross-linked from every article's footer so link
@@ -156,8 +164,20 @@ export default function HubArticle({
         {/* Brand + breadcrumb */}
         {/* Brand: the winged emblem beside the two-colour wordmark, as on every
             other public chrome (brand rule - never the wordmark alone). */}
-        <Link href="/" className="brand-name flex items-center gap-2.5 text-lg font-semibold tracking-tight" aria-label="VegaDūta home">
-          <Image src="/logo-mark.png" alt="" height={32} width={44} className="h-8 w-auto object-contain" style={{ height: 32, width: "auto" }} draggable={false} />
+        <Link
+          href="/"
+          className="brand-name flex items-center gap-2.5 text-lg font-semibold tracking-tight"
+          aria-label="VegaDūta home"
+        >
+          <Image
+            src="/logo-mark.png"
+            alt=""
+            height={32}
+            width={44}
+            className="h-8 w-auto object-contain"
+            style={{ height: 32, width: "auto" }}
+            draggable={false}
+          />
           <span>
             Vega<span className="text-primary">Dūta</span>
           </span>
@@ -190,17 +210,10 @@ export default function HubArticle({
 
         {/* Header */}
         <header className="mt-6 space-y-4">
-          <p className="text-xs font-semibold uppercase tracking-[0.14em] text-primary">
-            {page.kicker}
-          </p>
-          <h1 className="max-w-3xl text-2xl font-semibold tracking-tight text-foreground sm:text-4xl">
-            {page.h1}
-          </h1>
+          <p className="text-xs font-semibold uppercase tracking-[0.14em] text-primary">{page.kicker}</p>
+          <h1 className="max-w-3xl text-2xl font-semibold tracking-tight text-foreground sm:text-4xl">{page.h1}</h1>
           {page.intro.map((p) => (
-            <p
-              key={p.slice(0, 40)}
-              className="max-w-3xl text-sm leading-relaxed text-muted-foreground sm:text-base"
-            >
+            <p key={p.slice(0, 40)} className="max-w-3xl text-sm leading-relaxed text-muted-foreground sm:text-base">
               {p}
             </p>
           ))}
@@ -208,8 +221,7 @@ export default function HubArticle({
               markup claiming something the page does not show. */}
           {updated ? (
             <p className="text-xs text-muted-foreground">
-              By the <BrandName /> team · Last updated{" "}
-              <time dateTime={updated}>{formatDate(updated)}</time>
+              By the <BrandName /> team · Last updated <time dateTime={updated}>{formatDate(updated)}</time>
             </p>
           ) : null}
         </header>
@@ -243,9 +255,7 @@ export default function HubArticle({
                     {i + 1}
                   </span>
                   <div>
-                    <h3 className="text-base font-semibold tracking-tight text-foreground">
-                      {s.name}
-                    </h3>
+                    <h3 className="text-base font-semibold tracking-tight text-foreground">{s.name}</h3>
                     <p className="mt-1 text-sm leading-relaxed text-muted-foreground">{s.text}</p>
                   </div>
                 </li>
@@ -260,20 +270,12 @@ export default function HubArticle({
             <h2 className="max-w-3xl text-lg font-semibold tracking-tight text-foreground sm:text-xl">
               {section.heading}
             </h2>
-            <p className="mt-2 max-w-3xl text-sm leading-relaxed text-muted-foreground sm:text-base">
-              {section.body}
-            </p>
+            <p className="mt-2 max-w-3xl text-sm leading-relaxed text-muted-foreground sm:text-base">{section.body}</p>
             {section.bullets && section.bullets.length > 0 ? (
               <ul className="mt-3 max-w-3xl space-y-2">
                 {section.bullets.map((b) => (
-                  <li
-                    key={b}
-                    className="flex gap-2.5 text-sm leading-relaxed text-muted-foreground"
-                  >
-                    <span
-                      aria-hidden="true"
-                      className="mt-[7px] size-1.5 shrink-0 rounded-full bg-primary"
-                    />
+                  <li key={b} className="flex gap-2.5 text-sm leading-relaxed text-muted-foreground">
+                    <span aria-hidden="true" className="mt-[7px] size-1.5 shrink-0 rounded-full bg-primary" />
                     <span>{b}</span>
                   </li>
                 ))}
@@ -318,12 +320,10 @@ export default function HubArticle({
 
         {/* CTA */}
         <section className="mt-12 rounded-xl border border-border bg-card p-6 sm:p-8">
-          <h2 className="text-lg font-semibold tracking-tight text-foreground">
-            See it working in two minutes
-          </h2>
+          <h2 className="text-lg font-semibold tracking-tight text-foreground">See it working in two minutes</h2>
           <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted-foreground">
-            The sandbox provisions a real tenant — describe an agent in one sentence and test it,
-            no account, no card. Or browse ~90 industry workflow recipes to see what teams build.
+            The sandbox provisions a real tenant — describe an agent in one sentence and test it, no account, no card.
+            Or browse ~90 industry workflow recipes to see what teams build.
           </p>
           <div className="mt-5 flex flex-wrap items-center gap-3">
             <Link
@@ -350,10 +350,7 @@ export default function HubArticle({
             <ul className="mt-3 space-y-2">
               {related.map((r) => (
                 <li key={r.href}>
-                  <Link
-                    href={r.href}
-                    className="text-sm font-medium text-primary underline-offset-4 hover:underline"
-                  >
+                  <Link href={r.href} className="text-sm font-medium text-primary underline-offset-4 hover:underline">
                     {r.label}
                   </Link>
                 </li>
