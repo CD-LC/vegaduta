@@ -246,6 +246,24 @@ describe("BehaviorLimitsTab unsaved changes", () => {
     expect(push).toHaveBeenCalledWith(TENANT_RUNTIME_SETTINGS_HREF);
   });
 
+  it("already guards links at the moment the unsaved notice appears", async () => {
+    await open();
+    const notice = screen.getByTestId("behavior-unsaved");
+    // A MutationObserver runs before React's passive effects, so this click lands in the gap a slow machine can hit.
+    const clicked = new Promise<void>((resolve) => {
+      const observer = new MutationObserver(() => {
+        if (!notice.textContent) return;
+        observer.disconnect();
+        screen.getByTestId("tenant-settings-link").click();
+        resolve();
+      });
+      observer.observe(notice, { subtree: true, childList: true, characterData: true });
+    });
+    type(steps(), "12");
+    await clicked;
+    expect(await screen.findByTestId("discard-changes-dialog")).toBeInTheDocument();
+  });
+
   it("does not interfere with links when nothing is unsaved", async () => {
     await open();
     const link = screen.getByTestId("tenant-settings-link");
