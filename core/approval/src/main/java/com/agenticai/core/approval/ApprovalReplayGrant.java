@@ -75,6 +75,16 @@ public final class ApprovalReplayGrant {
         return false;
     }
 
+    /**
+     * Removes and returns the calling thread's grant, or null. For handing a grant to the worker
+     * thread that will run the gated step; that thread must {@link #grant} it and {@link #clear}.
+     */
+    public static String take() {
+        String granted = AUTHORIZED_ACTION_TYPE.get();
+        AUTHORIZED_ACTION_TYPE.remove();
+        return granted;
+    }
+
     /** Unconditional cleanup - see {@link #grant}'s pairing requirement. */
     public static void clear() {
         AUTHORIZED_ACTION_TYPE.remove();
