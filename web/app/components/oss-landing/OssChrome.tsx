@@ -64,11 +64,18 @@ export function OssHeader() {
   const hosted = commercialUrl();
   return (
     <header className="sticky top-0 z-30 border-b border-border bg-background/85 backdrop-blur">
-      <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-4 px-4">
-        <Link href="/" aria-label="VegaDūta home" className="flex items-center">
+      <div className="mx-auto grid max-w-6xl grid-cols-[minmax(0,1fr)_auto] items-center gap-x-2 px-4 md:flex md:h-14 md:justify-between md:gap-4">
+        <Link href="/" aria-label="VegaDūta home" className="flex h-14 items-center">
           <Logo size={30} />
         </Link>
-        <nav aria-label="Primary" className="hidden items-center gap-5 text-sm text-muted-foreground md:flex">
+        {/* Below md the links take their own scrolling row: hiding them left phones with no menu at all. */}
+        <nav
+          aria-label="Primary"
+          className="order-last col-span-2 flex min-w-0 items-center gap-5 overflow-x-auto whitespace-nowrap py-2 text-sm text-muted-foreground md:order-none md:overflow-visible md:py-0"
+        >
+          <Link href="/login" className="font-medium text-foreground md:hidden">
+            Sign in
+          </Link>
           {navItems().map((n) => (
             <SmartLink key={n.label} href={n.href} className="hover:text-foreground">
               {n.label}
@@ -85,12 +92,15 @@ export function OssHeader() {
         </nav>
         <div className="flex items-center gap-2 text-sm">
           <ThemePicker />
-          <Link href="/login" className="rounded-md px-3 py-1.5 text-muted-foreground hover:text-foreground">
+          <Link
+            href="/login"
+            className="hidden rounded-md px-3 py-1.5 text-muted-foreground hover:text-foreground md:inline"
+          >
             Sign in
           </Link>
           <Link
             href="/signup"
-            className="rounded-md bg-primary px-3 py-1.5 font-medium text-primary-foreground hover:opacity-90"
+            className="whitespace-nowrap rounded-md bg-primary px-3 py-1.5 font-medium text-primary-foreground hover:opacity-90"
           >
             Get started
           </Link>
