@@ -65,12 +65,20 @@ Release notes on GitHub are generated from the section for each version.
 - **code-intel: offline heuristic security scan.** New `GET /repos/{repo_id}/security-scan` and read-only MCP tool `security_scan` report hard-coded secrets (always redacted), dangerous sinks in Python/JS/TS/Java (command exec, eval, unsafe deserialization, SQL string building, weak crypto, disabled TLS verification) and a normalized dependency inventory (requirements, package.json/lock, pom.xml, go.mod). Deterministic, no network or LLM, tenant-scoped like the other analyses. It is a regex/entropy heuristic, not a replacement for CodeQL/gitleaks/Trivy, and does no CVE matching (an advisory-provider hook is provided for callers).
 - Release signing for the Setup app: the macOS `.dmg` (and a new `.pkg`) can be Developer ID signed, notarized and stapled, and the Windows `.exe` Authenticode-signed, by `release.yml` when the signing secrets are set. With none set the release builds what it built before. See `docs/maintainers/release-signing.md`.
 ### Fixed
+- web: on phones, the sign-in email field no longer draws its icon over the placeholder, and the Google and
+  Microsoft buttons on sign-in and sign-up are no longer cut off.
 - web: the landing header now shows its navigation links on phones, in a scrollable row; they were hidden with
   no menu in their place.
+- The Labeler workflow runs again: it moved from `pull_request_target`, which GitHub now blocks by default in public repositories (`startup_failure`), to `pull_request`. Pull requests from forks are no longer labeled automatically.
+
+- Helm: `core-jobs`, `core-worker` and the other background shapes wait for the API before they start, so they
+  no longer restart once on a fresh install because the control-plane tables do not exist yet. Switch:
+  `waitForApi.enabled=false` on a chart.
 - **`/plugins` no longer says the VS Code and JetBrains plugins are not on their marketplaces.** Both are listed; the page and the docs now link to the VS Code Marketplace, Open VSX and the JetBrains Marketplace.
 - **Keycloak no longer crash-loops on a fresh Helm install.** The chart separated the web client's two post-logout redirect URIs with a space; Keycloak expects `##` and refused the realm import (`A post-logout redirect URI is not a valid URI`). A realm that was already imported is not changed by upgrading: fix the client's post-logout URIs in the Keycloak admin console.
 - web: the sign-up page no longer warns that agents become read-only after 24 hours while free mode is on,
   where nothing is locked.
+- The nightly load gate no longer maps host port 443 into its throwaway kind cluster, so a runner that already uses 443 cannot fail it with `address already in use`.
 - **WhatsApp QR connections saved under older status names no longer fail every minute.** `PENDING` reads as disconnected and `CONNECTED` as active, so the receive loop and the status page work again. A receiver whose tenant schema has no `whatsapp_qr_connection` table now stops with one warning instead of retrying forever.
 - web: clicking a link right after editing an agent's behavior settings now always asks before discarding the
   changes.

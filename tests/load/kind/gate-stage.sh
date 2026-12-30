@@ -25,7 +25,14 @@ if kind get clusters 2>/dev/null | grep -qx "$KIND_CLUSTER"; then
 fi
 
 echo ">> kind cluster $KIND_CLUSTER" >&2
-kind create cluster --name "$KIND_CLUSTER" --config deploy/kind/kind-config.yaml --wait 120s
+# The gate talks plain HTTP to port 80 only, so host port 443 is not mapped: a runner that already had something on
+# 443 failed the whole nightly run with "address already in use".
+kind_config=$(mktemp)
+sed '/- containerPort: 443/,+2d' deploy/kind/kind-config.yaml >"$kind_config"
+grep -q 'hostPort: 80$' "$kind_config" && ! grep -q 'hostPort: 443' "$kind_config" \
+  || { echo "could not drop the 443 mapping from deploy/kind/kind-config.yaml" >&2; exit 1; }
+kind create cluster --name "$KIND_CLUSTER" --config "$kind_config" --wait 120s
+rm -f "$kind_config"
 
 echo ">> load images (tag $IMAGE_TAG)" >&2
 for img in core core-jobs web sidecar; do
@@ -33,7 +40,7 @@ for img in core core-jobs web sidecar; do
 done
 kind load docker-image --name "$KIND_CLUSTER" "$IMAGE_REGISTRY/postgres:$POSTGRES_IMAGE_TAG"
 
-echo ">> ingress-nginx v$INGRESS_NGINX_VERSION (kind provider: binds host ports 80/443)" >&2
+echo ">> ingress-nginx v$INGRESS_NGINX_VERSION (kind provider: host port 80)" >&2
 kubectl --context "$CTX" apply -f "https://raw.githubusercontent.com/kubernetes/ingress-nginx/controller-v$INGRESS_NGINX_VERSION/deploy/static/provider/kind/deploy.yaml" >/dev/null
 kubectl --context "$CTX" -n ingress-nginx wait --for=condition=complete job -l app.kubernetes.io/component=admission-webhook --timeout=300s >/dev/null
 kubectl --context "$CTX" -n ingress-nginx wait --for=condition=ready pod -l app.kubernetes.io/component=controller --timeout=300s >/dev/null
