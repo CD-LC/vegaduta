@@ -19,7 +19,9 @@ const OUTPUT = "agent.limits.toolOutputMaxChars";
 const CONT = "approvals.continuation.enabled";
 const JUDGE = "quality.judge.model";
 
-function extra(e: Partial<SettingCatalogEntry> & Pick<SettingCatalogEntry, "key" | "type" | "default">): SettingCatalogEntry {
+function extra(
+  e: Partial<SettingCatalogEntry> & Pick<SettingCatalogEntry, "key" | "type" | "default">
+): SettingCatalogEntry {
   return {
     group: e.key.split(".")[0],
     labelKey: `settings.${e.key}.label`,
@@ -40,7 +42,13 @@ const CATALOG_ALL: SettingCatalogEntry[] = [
   extra({ key: JUDGE, type: "string", default: "", scopes: ["tenant"], min: 0, max: 120 }),
 ];
 
-const AGENT: BehaviorAgent = { id: "ag1", name: "Support bot", providerName: "OPENAI", model: "gpt-x", autonomyTier: "SEMI_AUTONOMOUS" };
+const AGENT: BehaviorAgent = {
+  id: "ag1",
+  name: "Support bot",
+  providerName: "OPENAI",
+  model: "gpt-x",
+  autonomyTier: "SEMI_AUTONOMOUS",
+};
 
 /** A fake server holding workspace values and this agent's overrides; getEffective answers like the real one. */
 function server(tenant: Record<string, EffectiveSetting> = {}, agent: Record<string, EffectiveSetting> = {}) {
@@ -61,7 +69,10 @@ function server(tenant: Record<string, EffectiveSetting> = {}, agent: Record<str
   return client;
 }
 
-async function open(props: Partial<React.ComponentProps<typeof BehaviorLimitsTab>> = {}, client: FakeClient = server()) {
+async function open(
+  props: Partial<React.ComponentProps<typeof BehaviorLimitsTab>> = {},
+  client: FakeClient = server()
+) {
   const view = renderSettings(<BehaviorLimitsTab agent={AGENT} client={client} {...props} />);
   await screen.findByRole("spinbutton", { name: "Max tool steps" });
   await screen.findByTestId("summary-live");
@@ -75,7 +86,10 @@ beforeEach(() => push.mockClear());
 
 describe("BehaviorLimitsTab summary", () => {
   it("shows what is in force, where each value comes from, and what it means in plain words", async () => {
-    const client = server({ [STEPS]: eff(20, "tenant"), [TURN]: eff(300, "platform") }, { [OUTPUT]: eff(5000, "agent") });
+    const client = server(
+      { [STEPS]: eff(20, "tenant"), [TURN]: eff(300, "platform") },
+      { [OUTPUT]: eff(5000, "agent") }
+    );
     await open({}, client);
 
     expect(fact("steps")).toHaveTextContent("Tool calls per turn");
@@ -99,7 +113,9 @@ describe("BehaviorLimitsTab summary", () => {
 
   it("says when nothing is overridden and shows the workspace judge model", async () => {
     await open({}, server({ [JUDGE]: eff("big-judge", "tenant") }));
-    expect(screen.getByTestId("summary-overrides")).toHaveTextContent("This agent uses your workspace values everywhere.");
+    expect(screen.getByTestId("summary-overrides")).toHaveTextContent(
+      "This agent uses your workspace values everywhere."
+    );
     expect(fact("judge")).toHaveTextContent("big-judge");
   });
 
@@ -156,7 +172,9 @@ describe("BehaviorLimitsTab editing", () => {
 
   it("keeps the old summary and shows the server's reason when a save is rejected", async () => {
     const client = server({ [STEPS]: eff(8, "tenant") });
-    client.put.mockRejectedValueOnce(new SettingsApiError("too high", { status: 400, code: "SETTING_INVALID", key: STEPS, min: 1, max: 10 }));
+    client.put.mockRejectedValueOnce(
+      new SettingsApiError("too high", { status: 400, code: "SETTING_INVALID", key: STEPS, min: 1, max: 10 })
+    );
     await open({}, client);
     type(steps(), "12");
     fireEvent.click(within(screen.getByTestId("settings-group-agent")).getByRole("button", { name: "Save changes" }));
@@ -222,9 +240,13 @@ describe("BehaviorLimitsTab unsaved changes", () => {
     await open({ onDirtyChange });
     expect(screen.getByTestId("behavior-unsaved")).toBeEmptyDOMElement();
     type(steps(), "12");
-    await waitFor(() => expect(screen.getByTestId("behavior-unsaved")).toHaveTextContent("You have unsaved changes in this tab"));
+    await waitFor(() =>
+      expect(screen.getByTestId("behavior-unsaved")).toHaveTextContent("You have unsaved changes in this tab")
+    );
     expect(onDirtyChange).toHaveBeenLastCalledWith(true);
-    fireEvent.click(within(screen.getByTestId("settings-group-agent")).getByRole("button", { name: "Discard changes" }));
+    fireEvent.click(
+      within(screen.getByTestId("settings-group-agent")).getByRole("button", { name: "Discard changes" })
+    );
     await waitFor(() => expect(screen.getByTestId("behavior-unsaved")).toBeEmptyDOMElement());
     expect(onDirtyChange).toHaveBeenLastCalledWith(false);
   });
