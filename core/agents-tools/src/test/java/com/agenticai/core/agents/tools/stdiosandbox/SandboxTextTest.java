@@ -1,14 +1,15 @@
 package com.agenticai.core.agents.tools.stdiosandbox;
 
-import org.junit.jupiter.api.condition.OS;
-import org.junit.jupiter.api.condition.DisabledOnOs;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import java.nio.file.Path;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.condition.DisabledOnOs;
+import org.junit.jupiter.api.condition.OS;
+
+import java.nio.file.Path;
 
 /** Refuse-don't-quote validation for the strings that land in sandbox profiles and mount flags. */
 class SandboxTextTest {
@@ -77,8 +78,7 @@ class SandboxTextTest {
 
     @Test
     void mountTextAllowsAWindowsDrivePathAndNothingElseWithAColon() {
-        assertEquals(
-                "C:\\data\\mcp", SandboxText.requireMountText("C:\\data\\mcp", "mount"));
+        assertEquals("C:\\data\\mcp", SandboxText.requireMountText("C:\\data\\mcp", "mount"));
         for (String bad :
                 new String[] {
                     "C:\\a,b", "C:\\a\"b", "C:\\a:b", "C:/a", "/mnt/a:b", "/mnt/a\\b", "CD:\\a"

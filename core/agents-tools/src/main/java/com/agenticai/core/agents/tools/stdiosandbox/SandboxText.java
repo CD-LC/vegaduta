@@ -55,8 +55,8 @@ final class SandboxText {
 
     /**
      * The character check of {@link #requireMountPath}. A Windows drive path ({@code C:\...}) keeps
-     * its drive colon and backslash separators, which {@code --mount} takes as they are; every other
-     * path may contain neither.
+     * its drive colon and backslash separators, which {@code --mount} takes as they are; every
+     * other path may contain neither.
      */
     static String requireMountText(String s, String what) {
         boolean drive = WINDOWS_DRIVE.matcher(s).matches();
