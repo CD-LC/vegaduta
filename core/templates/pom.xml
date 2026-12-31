@@ -47,6 +47,10 @@
       <groupId>com.agenticai</groupId>
       <artifactId>workflow</artifactId>
     </dependency>
+    <dependency>
+      <groupId>com.agenticai</groupId>
+      <artifactId>knowledge</artifactId>
+    </dependency>
     <!-- DemoConversionAgentCopier implements core/tenancy's DemoArtifactCopier
          seam (demo->real-tenant agent carry-over on conversion). Reachable
          transitively via agents->tenancy, but declared directly per this repo's
