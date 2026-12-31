@@ -27,16 +27,22 @@ class ModelCatalogAndRecommenderTest {
         assertFalse(shipped.entries().isEmpty());
         assertFalse(shipped.ladder().isEmpty());
         for (ModelCatalog.Rung rung : shipped.ladder()) {
-            assertTrue(shipped.find(rung.tag()).isPresent(), "ladder names unknown model " + rung.tag());
+            assertTrue(
+                    shipped.find(rung.tag()).isPresent(),
+                    "ladder names unknown model " + rung.tag());
         }
-        assertEquals(0, shipped.ladder().get(shipped.ladder().size() - 1).minRamGb(), "the last rung must be 0");
+        assertEquals(
+                0,
+                shipped.ladder().get(shipped.ladder().size() - 1).minRamGb(),
+                "the last rung must be 0");
     }
 
     @Test
     void theCatalogColumnsMapToTheApiToolCallingValues() {
         assertEquals(ToolCalling.NATIVE, shipped.find("qwen3.5:4b").orElseThrow().toolCalling());
         assertEquals(ToolCalling.NONE, shipped.find("llama3.2:3b").orElseThrow().toolCalling());
-        assertEquals(ToolCalling.CONSTRAINED, shipped.find("hermes3:8b").orElseThrow().toolCalling());
+        assertEquals(
+                ToolCalling.CONSTRAINED, shipped.find("hermes3:8b").orElseThrow().toolCalling());
         assertEquals("native", ToolCalling.NATIVE.wire());
         assertEquals("constrained", ToolCalling.CONSTRAINED.wire());
         assertEquals("none", ToolCalling.NONE.wire());
@@ -47,27 +53,34 @@ class ModelCatalogAndRecommenderTest {
 
     @Test
     void theDeployLinkAndTheClasspathFileAreTheSameFile() throws Exception {
-        java.nio.file.Path link = java.nio.file.Path.of("..", "..", "deploy", "models", "catalog.txt");
+        java.nio.file.Path link =
+                java.nio.file.Path.of("..", "..", "deploy", "models", "catalog.txt");
         if (!java.nio.file.Files.exists(link)) {
             return; // run from a packaged tree without the deploy folder
         }
         String linked = java.nio.file.Files.readString(link);
+        // A checkout without symlink support (Windows) holds the link target as the file's text.
+        if (linked.startsWith("../") && linked.strip().indexOf('\n') < 0) {
+            linked = java.nio.file.Files.readString(link.resolveSibling(linked.strip()));
+        }
         try (var in = ModelCatalog.class.getResourceAsStream(ModelCatalog.RESOURCE)) {
-            assertEquals(linked, new String(in.readAllBytes(), java.nio.charset.StandardCharsets.UTF_8));
+            assertEquals(
+                    linked, new String(in.readAllBytes(), java.nio.charset.StandardCharsets.UTF_8));
         }
     }
 
     @Test
     void malformedRowsAreSkippedAndTheRestKept() {
-        ModelCatalog c = ModelCatalog.parse(
-                "# header\n"
-                        + "#ladder|8|good:1b\n"
-                        + "#ladder|x|broken\n"
-                        + "#ladder|0|good:1b\n"
-                        + "good:1b|Fam|1|4|structured|ok\n"
-                        + "short|row\n"
-                        + "bad:num|Fam|abc|4|structured|no\n"
-                        + "\n");
+        ModelCatalog c =
+                ModelCatalog.parse(
+                        "# header\n"
+                                + "#ladder|8|good:1b\n"
+                                + "#ladder|x|broken\n"
+                                + "#ladder|0|good:1b\n"
+                                + "good:1b|Fam|1|4|structured|ok\n"
+                                + "short|row\n"
+                                + "bad:num|Fam|abc|4|structured|no\n"
+                                + "\n");
         assertEquals(1, c.entries().size());
         assertEquals(2, c.ladder().size());
         assertEquals(8, c.ladder().get(0).minRamGb());
@@ -78,28 +91,41 @@ class ModelCatalogAndRecommenderTest {
     @Test
     void theLadderMatchesTheScriptForCpuAndAppleSiliconMemory() {
         record Case(double ram, String tag) {}
-        for (Case c : List.of(
-                new Case(4, "qwen3.5:2b"), new Case(11.9, "qwen3.5:2b"), new Case(12, "qwen3.5:4b"),
-                new Case(16, "qwen3.5:4b"), new Case(24, "qwen3.5:9b"), new Case(31.9, "qwen3.5:9b"),
-                new Case(32, "gpt-oss:20b"), new Case(128, "gpt-oss:20b"))) {
-            assertEquals(c.tag(), recommender.recommend(cpu(c.ram()), shipped).recommended().tag(), "ram " + c.ram());
+        for (Case c :
+                List.of(
+                        new Case(4, "qwen3.5:2b"),
+                        new Case(11.9, "qwen3.5:2b"),
+                        new Case(12, "qwen3.5:4b"),
+                        new Case(16, "qwen3.5:4b"),
+                        new Case(24, "qwen3.5:9b"),
+                        new Case(31.9, "qwen3.5:9b"),
+                        new Case(32, "gpt-oss:20b"),
+                        new Case(128, "gpt-oss:20b"))) {
+            assertEquals(
+                    c.tag(),
+                    recommender.recommend(cpu(c.ram()), shipped).recommended().tag(),
+                    "ram " + c.ram());
         }
     }
 
     @Test
     void aDiscreteGpuCountsAtOneAndAHalfTimesItsMemory() {
-        HardwareProfile small = new HardwareProfile(
-                16, 8, new HardwareProfile.Gpu("NVIDIA", "RTX 4090", 24), false);
-        assertEquals("gpt-oss:20b", recommender.recommend(small, shipped).recommended().tag(), "24 GB card ~ 36 GB");
-        HardwareProfile weakCard = new HardwareProfile(
-                8, 4, new HardwareProfile.Gpu("NVIDIA", "GTX 1050", 2), false);
+        HardwareProfile small =
+                new HardwareProfile(
+                        16, 8, new HardwareProfile.Gpu("NVIDIA", "RTX 4090", 24), false);
+        assertEquals(
+                "gpt-oss:20b",
+                recommender.recommend(small, shipped).recommended().tag(),
+                "24 GB card ~ 36 GB");
+        HardwareProfile weakCard =
+                new HardwareProfile(8, 4, new HardwareProfile.Gpu("NVIDIA", "GTX 1050", 2), false);
         assertEquals("qwen3.5:2b", recommender.recommend(weakCard, shipped).recommended().tag());
     }
 
     @Test
     void appleSiliconUnifiedMemoryIsPlainSystemMemory() {
-        HardwareProfile m = new HardwareProfile(
-                16, 10, new HardwareProfile.Gpu("Apple", "Apple M2", 16), true);
+        HardwareProfile m =
+                new HardwareProfile(16, 10, new HardwareProfile.Gpu("Apple", "Apple M2", 16), true);
         assertEquals("qwen3.5:4b", recommender.recommend(m, shipped).recommended().tag());
     }
 
@@ -143,11 +169,12 @@ class ModelCatalogAndRecommenderTest {
         Recommendation r = recommender.recommend(cpu(16), noLadder);
         assertEquals("native", r.recommended().toolCalling());
         assertTrue(r.recommended().ramGb() <= 12, r.recommended().tag());
-        double biggestNativeThatFits = shipped.entries().stream()
-                .filter(e -> e.toolCalling() == ToolCalling.NATIVE && e.ramGb() <= 12)
-                .mapToDouble(ModelCatalog.Entry::ramGb)
-                .max()
-                .orElseThrow();
+        double biggestNativeThatFits =
+                shipped.entries().stream()
+                        .filter(e -> e.toolCalling() == ToolCalling.NATIVE && e.ramGb() <= 12)
+                        .mapToDouble(ModelCatalog.Entry::ramGb)
+                        .max()
+                        .orElseThrow();
         assertEquals(biggestNativeThatFits, r.recommended().ramGb());
     }
 
@@ -163,10 +190,16 @@ class ModelCatalogAndRecommenderTest {
         for (ModelRecommender.Pick p : r.catalog()) {
             assertEquals(p.ramGb() <= r.budgetGb(), p.fits(), p.tag());
         }
-        assertTrue(r.catalog().stream().anyMatch(p -> !p.fits()), "a 16 GB machine cannot run everything");
+        assertTrue(
+                r.catalog().stream().anyMatch(p -> !p.fits()),
+                "a 16 GB machine cannot run everything");
         assertTrue(r.catalog().stream().anyMatch(ModelRecommender.Pick::fits));
         assertTrue(r.recommended().fits());
-        ModelRecommender.Pick big = r.catalog().stream().filter(p -> p.tag().equals("gpt-oss:120b")).findFirst().orElseThrow();
+        ModelRecommender.Pick big =
+                r.catalog().stream()
+                        .filter(p -> p.tag().equals("gpt-oss:120b"))
+                        .findFirst()
+                        .orElseThrow();
         assertFalse(big.fits());
         assertEquals(80.0, big.ramGb());
     }
@@ -187,13 +220,17 @@ class ModelCatalogAndRecommenderTest {
             assertTrue(row.vramGb() > 0, row.tag() + " has no VRAM figure");
             assertFalse(row.licence().isBlank(), row.tag() + " has no licence");
             assertFalse(row.bestFor().isBlank(), row.tag() + " has no best-for");
-            assertTrue(row.vramGb() <= row.ramGb(), row.tag() + ": VRAM should not exceed the RAM budget");
+            assertTrue(
+                    row.vramGb() <= row.ramGb(),
+                    row.tag() + ": VRAM should not exceed the RAM budget");
         }
     }
 
     @Test
     void aRowWithOnlyTheSixOriginalColumnsStillParses() {
-        ModelCatalog c = ModelCatalog.parse("old:1b|Fam|1|4|structured|ok\nnew:1b|Fam|1|4|text|ok|1.2|32|2|MIT|yes|tests\n");
+        ModelCatalog c =
+                ModelCatalog.parse(
+                        "old:1b|Fam|1|4|structured|ok\nnew:1b|Fam|1|4|text|ok|1.2|32|2|MIT|yes|tests\n");
         ModelCatalog.Entry old = c.find("old:1b").orElseThrow();
         assertEquals(0, old.paramsB());
         assertEquals("", old.licence());
@@ -210,8 +247,9 @@ class ModelCatalogAndRecommenderTest {
 
     @Test
     void aLadderNamingAChatOnlyModelOnlyWinsWhenNothingElseIsOffered() {
-        ModelCatalog c = ModelCatalog.parse(
-                "#ladder|0|chatty:1b\nchatty:1b|F|1|2|chat only|talk\ntooly:1b|F|1|2|structured|work\n");
+        ModelCatalog c =
+                ModelCatalog.parse(
+                        "#ladder|0|chatty:1b\nchatty:1b|F|1|2|chat only|talk\ntooly:1b|F|1|2|structured|work\n");
         Recommendation r = recommender.recommend(cpu(8), c);
         assertEquals("chatty:1b", r.recommended().tag());
         assertTrue(r.alternatives().stream().anyMatch(a -> a.tag().equals("tooly:1b")));
