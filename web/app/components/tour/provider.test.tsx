@@ -14,8 +14,8 @@ describe("tour integration (real provider)", () => {
       const rail = <span data-tour="nav-rail" />;
       const arm = (username?: null) => {
         render(rail);
-        void renderTour({ username });
-        act(() => void vi.advanceTimersByTime(90_000));
+        renderTour({ username });
+        void act(() => void vi.advanceTimersByTime(90_000));
         const status = screen.getByTestId("status").textContent;
         cleanup();
         localStorage.clear();
