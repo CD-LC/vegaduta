@@ -303,7 +303,7 @@
     "newToVegaduta": "VegaDūta પર નવા છો?",
     "startFree": "મફત શરૂ કરો",
     "tryWithoutAccount": "અથવા એકાઉન્ટ વિના અજમાવો",
-    "trustLine": "સુરક્ષિત સાઇન-ઇન · તમારો ડેટા તમારા વર્કસ્પેસ અને પ્રદેશમાં જ રહે છે",
+    "trustLine": "સુરક્ષિત સાઇન-ઇન · તમારો ડેટા અન્ય વર્કસ્પેસથી અલગ રાખવામાં આવે છે",
     "local": {
       "signin": {
         "forgotPassword": "Forgot password?",
@@ -3879,7 +3879,7 @@
     "security_verified_title": "ચકાસાયેલ એકાઉન્ટ્સ",
     "security_verified_body": "કોઈપણ ડેશબોર્ડ એક્સેસ પહેલાં ઇમેઇલ વેરિફિકેશન જરૂરી છે.",
     "security_data_title": "તમારો ડેટા, તમારો જ",
-    "security_data_body": "વિનંતી પર સંપૂર્ણ ડેટા નિકાસ અને ભૂંસવાની સુવિધા — તમે તમારી માહિતી પર નિયંત્રણ રાખો છો.",
+    "security_data_body": "વિનંતી પર ડેટા નિકાસ અને ભૂંસવાની સુવિધા — તમે તમારી માહિતી પર નિયંત્રણ રાખો છો.",
     "security_transport_title": "એન્ક્રિપ્ટેડ ટ્રાન્સપોર્ટ",
     "security_transport_body": "સંપૂર્ણપણે Cloudflare ના ગ્લોબલ એજ નેટવર્ક દ્વારા HTTPS પર ચાલે છે.",
     "closing_badge": "તમારું પોતાનું એજન્ટિક AI",

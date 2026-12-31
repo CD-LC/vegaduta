@@ -84,6 +84,7 @@ nav:
       - Personal mode (one person, one laptop): personal-mode.md
       - Free local models: local-models.md
       - Share an agent as a file: agent-bundles.md
+      - Ready-to-run use cases: use-cases.md
       - Edge relay: edge-relay.md
       - Cost and ROI: cost-and-roi.md
       - Running a 30-day pilot: pilots/README.md
