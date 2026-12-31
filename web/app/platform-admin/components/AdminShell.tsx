@@ -266,7 +266,7 @@ export default function AdminShell({
       <nav
         aria-label={tHC("s6")}
         className={`fixed inset-y-0 start-0 z-50 flex w-56 flex-col border-e border-border bg-card/60 backdrop-blur-xl transition-transform duration-300 ease-out lg:sticky lg:top-0 lg:h-dvh lg:translate-x-0 ${
-          mobileNavOpen ? "translate-x-0" : "ltr:-translate-x-full rtl:translate-x-full"
+          mobileNavOpen ? "translate-x-0" : "max-lg:ltr:-translate-x-full max-lg:rtl:translate-x-full"
         }`}
         // `inert` isn't in this React version's HTML attribute types (it
         // predates React's own typings for it) but is a real, well-supported
