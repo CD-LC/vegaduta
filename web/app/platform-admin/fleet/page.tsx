@@ -151,7 +151,7 @@ export default function FleetHealthPage() {
             : "Loading fleet signals"
         }
         actions={
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <Select
               className="w-40"
               value={String(slo.windowHours)}
