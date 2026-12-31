@@ -66,6 +66,7 @@ Release notes on GitHub are generated from the section for each version.
 - Release signing for the Setup app: the macOS `.dmg` (and a new `.pkg`) can be Developer ID signed, notarized and stapled, and the Windows `.exe` Authenticode-signed, by `release.yml` when the signing secrets are set. With none set the release builds what it built before. See `docs/maintainers/release-signing.md`.
 ### Fixed
 - web: removed data claims the code does not support ("stays in your region", "full" export and erasure, in-product news opt-out, AI providers "under contract") and added rights, recipients, transfer, children, breach and grievance sections to the privacy policy.
+- On phones, a page title with no intro line under it (such as /help when signed out) is no longer pushed to the right.
 - The public pages' header no longer overlaps the logo with its links on windows narrower than 1280 px.
 - The public help page shows signed-out visitors the site header and footer instead of the console menu with its "Sign out" button.
 - A date-dependent ROI page test that started failing on 31 December 2026.
