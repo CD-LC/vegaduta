@@ -553,3 +553,18 @@ recalled nothing; about 7.7 database statements and 3.8 ms (p50) per recall.
 `mvn -Pit -pl app -am verify -Dtest=NoSuchTest -Dsurefire.failIfNoSpecifiedTests=false -Dit.test=PlatformMemoryEvalIT -Dvegaduta.it.pg.url=jdbc:postgresql://host:5432/postgres -Dvegaduta.it.pg.user=... -Dmemeval.tier=ci`
 (or `mvn -pl app test -Dtest=PlatformMemoryEvalIT` with the surefire group exclusion lifted). Debug knobs: `-Dmemeval.trace=true`,
 `-Dmemeval.limit=N`, `-Dmemeval.repeats=N`, `-Dmemeval.compliant=false`, `-Dmemeval.count=false`.
+
+## Addendum F: the recall relevance floor
+
+`app.memory.recall.min-similarity` leaves a recalled fact or episode out of the prompt when its cosine similarity to the
+message is below the floor. Three CI-tier runs of `PlatformMemoryEvalIT` (cap 3 items, lexical `HashingTextEmbedder`):
+
+| floor | M2 retrieval recall (G2, needs 0.90) | M3 precision (G3, warns below 0.50) |
+|------:|--------------------------------------|-------------------------------------|
+|  0.20 | 0.874 (132/151), FAIL                | 0.670 (132/197)                     |
+|  0.10 | 0.921 (139/151), PASS                | 0.505 (139/275)                     |
+|   off | 0.940 (142/151), PASS                | 0.199 (142/713), WARN               |
+
+The gate was right and the 0.20 default was too high: it dropped lines the question needed. The default is now 0.10.
+The G3 margin is small. These numbers come from the lexical stand-in embedder; production uses sentence embeddings,
+whose similarity scale differs, and the floor has not been measured with them.

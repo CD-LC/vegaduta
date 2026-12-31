@@ -2321,7 +2321,7 @@ app:
     # store's top-k, as before. Defaults come from the real-pipeline memory eval (scorecard doc, Addendum F).
     recall:
       # Cosine similarity between the user's message and a recalled line below which the line is left out (0 = no floor).
-      min-similarity: ${APP_MEMORY_RECALL_MIN_SIMILARITY:0.20}
+      min-similarity: ${APP_MEMORY_RECALL_MIN_SIMILARITY:0.10}
       # Most recalled facts and episodes one turn injects, private + shared + unified together (0 = each store's own top-k).
       max-items: ${APP_MEMORY_RECALL_MAX_ITEMS:3}
     # A corrected fact replaces the fact it corrects (V685): the old row is marked superseded, never deleted, and is
