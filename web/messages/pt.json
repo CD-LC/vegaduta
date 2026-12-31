@@ -260,7 +260,7 @@
     "newToVegaduta": "Novo na VegaDūta?",
     "startFree": "Comece grátis",
     "tryWithoutAccount": "ou experimente sem uma conta",
-    "trustLine": "Login seguro · seus dados permanecem em seu workspace e região",
+    "trustLine": "Login seguro · seus dados são isolados de outros workspaces",
     "local": {
       "signin": {
         "forgotPassword": "Forgot password?",
@@ -4902,7 +4902,7 @@
     "atlas_mobile_body": "Chat, tarefas rápidas, workflows e aprovações no seu celular, com IA no dispositivo em aparelhos compatíveis. Atualmente uma versão beta que você baixa diretamente.",
     "atlas_mobile_where": "Console → Channels → Mobile → download.",
     "atlas_security_title": "Segurança por padrão",
-    "atlas_security_body": "Login com Keycloak (OIDC, PKCE), chaves de provedor e segredos de canal criptografados com AES, um schema de banco isolado por workspace, exportação e exclusão completas sob pedido.",
+    "atlas_security_body": "Login com Keycloak (OIDC, PKCE), chaves de provedor e segredos de canal criptografados com AES, um schema de banco isolado por workspace, exportação e exclusão sob pedido.",
     "atlas_security_where": "Toda conta, desde o primeiro minuto.",
     "atlas_touch_title": "Tato — dispositivos",
     "atlas_touch_where": "Ainda não disponível.",
@@ -5106,7 +5106,7 @@
     "security_verified_title": "Contas verificadas",
     "security_verified_body": "A verificação de email é necessária antes de qualquer acesso ao painel.",
     "security_data_title": "Seus dados, seus",
-    "security_data_body": "Exporte e apague todos os seus dados a qualquer momento — você no controle das suas informações.",
+    "security_data_body": "Exporte e apague seus dados mediante solicitação — você no controle das suas informações.",
     "security_transport_title": "Transporte criptografado",
     "security_transport_body": "Servido inteiramente por HTTPS através da rede de borda global da Cloudflare.",
     "closing_badge": "Sua própria IA agêntica",

@@ -260,7 +260,7 @@
     "newToVegaduta": "¿Nuevo en VegaDūta?",
     "startFree": "Comienza gratis",
     "tryWithoutAccount": "o pruébalo sin una cuenta",
-    "trustLine": "Inicio de sesión seguro · tus datos permanecen en tu espacio de trabajo y región",
+    "trustLine": "Inicio de sesión seguro · tus datos están aislados de otros espacios de trabajo",
     "local": {
       "signin": {
         "forgotPassword": "Forgot password?",
@@ -4896,7 +4896,7 @@
     "security_verified_title": "Cuentas verificadas",
     "security_verified_body": "Se requiere verificación por email antes de acceder al panel de control.",
     "security_data_title": "Tus datos, tuyos",
-    "security_data_body": "Exportación y borrado total de datos bajo petición — tú mantienes el control de tu información.",
+    "security_data_body": "Exportación y borrado de datos bajo petición — tú mantienes el control de tu información.",
     "security_transport_title": "Transporte cifrado",
     "security_transport_body": "Servido completamente por HTTPS a través de la red global de Cloudflare.",
     "closing_badge": "Tu propia IA agéntica",
@@ -5966,7 +5966,7 @@
     "atlas_sales_where": "Consola → Flujos de trabajo → Prospecto CRM · Correo masivo · Programaciones.",
     "atlas_searchLabel": "Buscar capacidades",
     "atlas_searchPlaceholder": "Buscar: WhatsApp, guardrails, plugins, aprendizaje…",
-    "atlas_security_body": "Inicio de sesión con Keycloak (OIDC, PKCE), claves de proveedor y secretos de canal cifrados con AES, esquema de base de datos aislado por espacio de trabajo, exportación completa y borrado bajo solicitud.",
+    "atlas_security_body": "Inicio de sesión con Keycloak (OIDC, PKCE), claves de proveedor y secretos de canal cifrados con AES, esquema de base de datos aislado por espacio de trabajo, exportación y borrado bajo solicitud.",
     "atlas_security_title": "Seguridad por defecto",
     "atlas_security_where": "En cada cuenta, desde el primer minuto.",
     "atlas_selftools_body": "¿No hay integración para lo que necesitas? Lee el código, crea una nueva herramienta, la prueba en un entorno aislado y la utiliza, todo sujeto a aprobación previa.",
