@@ -66,6 +66,7 @@ Release notes on GitHub are generated from the section for each version.
 - Release signing for the Setup app: the macOS `.dmg` (and a new `.pkg`) can be Developer ID signed, notarized and stapled, and the Windows `.exe` Authenticode-signed, by `release.yml` when the signing secrets are set. With none set the release builds what it built before. See `docs/maintainers/release-signing.md`.
 ### Fixed
 - A date-dependent ROI page test that started failing on 31 December 2026.
+- The web app no longer sends a visitor's IP address or location to outside services (get.geojs.io, api.open-meteo.com) on page load; the language prompt uses the browser's language region.
 - web: on phones, the sign-in email field no longer draws its icon over the placeholder, and the Google and
   Microsoft buttons on sign-in and sign-up are no longer cut off.
 - web: the landing header now shows its navigation links on phones, in a scrollable row; they were hidden with
