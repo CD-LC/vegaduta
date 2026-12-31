@@ -9,16 +9,13 @@ import com.agenticai.core.agents.tools.stdiosandbox.StdioSandboxService;
 import com.agenticai.core.mcp.McpServerType;
 import com.agenticai.core.mcp.McpStdioCommandGuard;
 import com.agenticai.core.mcp.dto.McpDynamicConfig;
-
 import io.modelcontextprotocol.client.transport.ServerParameters;
-
-import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.io.TempDir;
-
 import java.nio.file.Path;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 
 /**
  * app.mcp.stdio.sandbox in {@link McpStdioParamsBuilder}: off is byte-identical to before, on wraps

@@ -17,14 +17,12 @@ import com.agenticai.core.knowledge.KnowledgeSearchService;
 import com.agenticai.core.knowledge.dto.SearchResultResponse;
 import com.agenticai.core.workflow.WorkflowNodeExecutor.NodeExecutionResult;
 import com.agenticai.core.workflow.dto.WorkflowNodeDto;
-
-import org.junit.jupiter.api.Test;
-import org.mockito.ArgumentMatchers;
-
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
+import org.junit.jupiter.api.Test;
+import org.mockito.ArgumentMatchers;
 
 /**
  * Characterisation of {@link WorkflowNodeExecutor} dispatch: one or more cases per node type,
