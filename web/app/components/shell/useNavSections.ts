@@ -10,6 +10,7 @@ import { useScheduledTasksEnabled } from "../scheduledTasks/useScheduledTasksEna
 import { useCodingTasksEnabled } from "../codingTasks/useCodingTasksEnabled";
 import { useResearchEnabled } from "../research/useResearchEnabled";
 import { filterBillingNav } from "../../lib/billing-flag";
+import { isServedHref } from "../../lib/siteMode";
 import { hiddenOnPersonalInstall } from "../../lib/personalInstall";
 import { getPublicEnv } from "../../lib/env";
 import { NAV_SECTIONS, type NavItem, type NavSection } from "../nav/navSections";
@@ -22,6 +23,8 @@ function hiddenByDeployment(href: string): boolean {
   if (hiddenOnPersonalInstall(href)) return true;
   // Code Intel is its own service; with no URL configured there is nothing behind the page.
   if (href === "/code-intel" && !getPublicEnv("NEXT_PUBLIC_CODE_INTEL_URL")?.trim()) return true;
+  // The oss site's proxy redirects the plans pages home, so a row for one would be a dead link.
+  if (!isServedHref(href)) return true;
   return false;
 }
 
