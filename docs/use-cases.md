@@ -11,8 +11,8 @@ twice returns the workflow you already have. All sample data is fictional.
 | `invoice-approval` | Extracts fields, checks totals and a sample purchase-order list | Every invoice |
 | `incident-triage` | Searches sample runbooks, proposes severity, cause and next action | Every triage |
 
-Their approval steps set `requireHuman`, so they wait for a person even though a workflow approval node is
-otherwise auto-approved unless the workspace has an approval policy for it.
+Workflow approval steps wait for a person by default. The packs also set `requireHuman`, so theirs keep
+waiting even if the workspace turns approval off for `workflow.node.approval`.
 
 What the packs do not do: no email or message is sent, no payment is made and no command is run. Their
 outputs only appear in the run record. Their agents have no tools and no skills; knowledge search is
