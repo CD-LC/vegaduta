@@ -113,6 +113,17 @@ public class HumanApprovalGateService {
     }
 
     /**
+     * As {@link #evaluate}, for a caller that must not be auto-approved whatever the tenant's
+     * policy says (a workflow approval node configured with {@code requireHuman}).
+     */
+    public ApprovalEvaluation requireHuman(
+            String actionType, String summary, String payloadJson, String requestedBy) {
+        ApprovalRequest request =
+                recorder.recordNew(actionType, summary, payloadJson, requestedBy, false);
+        return ApprovalEvaluation.pending(request.getId());
+    }
+
+    /**
      * As {@link #evaluate}, for a tool that gates ITSELF inside its {@code call()} (a
      * code-workspace run, a channel send) and so runs under the tool guard's {@link ToolCallScope}.
      * A request that will wait for a human is recorded with the same replay envelope a guarded tool

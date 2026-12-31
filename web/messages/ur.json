@@ -204,7 +204,7 @@
     "newToVegaduta": "VegaDūta پر نئے ہیں؟",
     "startFree": "مفت شروع کریں",
     "tryWithoutAccount": "یا بغیر اکاؤنٹ کے آزمائیں",
-    "trustLine": "محفوظ سائن ان · آپ کا ڈیٹا آپ کے ورک اسپیس اور علاقے میں ہی رہتا ہے",
+    "trustLine": "محفوظ سائن ان · آپ کا ڈیٹا دوسرے ورک اسپیسز سے الگ رکھا جاتا ہے",
     "local": {
       "signin": {
         "forgotPassword": "Forgot password?",
@@ -4226,7 +4226,7 @@
     "security_verified_title": "تصدیق شدہ اکاؤنٹس",
     "security_verified_body": "ڈیش بورڈ تک رسائی سے پہلے ای میل کی تصدیق لازمی ہے۔",
     "security_data_title": "آپ کا ڈیٹا، آپ کا ہی",
-    "security_data_body": "درخواست پر مکمل ڈیٹا ایکسپورٹ اور حذف — آپ اپنی معلومات پر قابو رکھتے ہیں۔",
+    "security_data_body": "درخواست پر ڈیٹا ایکسپورٹ اور حذف — آپ اپنی معلومات پر قابو رکھتے ہیں۔",
     "security_transport_title": "انکرپٹڈ ٹرانسپورٹ",
     "security_transport_body": "Cloudflare کے عالمی ایج نیٹ ورک کے ذریعے مکمل طور پر HTTPS پر پیش کیا جاتا ہے۔",
     "closing_badge": "آپ کا اپنا خود مختار AI",
