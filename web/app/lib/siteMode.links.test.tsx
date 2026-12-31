@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { cleanup, render, screen } from "@testing-library/react";
 import { COMMERCIAL_ROUTE_PREFIXES, isServedHref } from "./siteMode";
 import LegalPage from "../components/legal/LegalPage";
+import { upgradeHrefFor } from "../components/UsageQuota";
 
 afterEach(() => {
   cleanup();
@@ -29,5 +30,13 @@ describe("links to commercial routes", () => {
     expect(screen.queryByRole("link", { name: "Pricing" })).toBeNull();
     expect(screen.queryByRole("link", { name: "Refund & Cancellation" })).toBeNull();
     expect(screen.getByRole("link", { name: "Privacy Policy" })).toBeInTheDocument();
+  });
+
+  it("send an upgrade without billing rights to usage, not to the redirected plans page", () => {
+    vi.stubEnv("NEXT_PUBLIC_SITE_MODE", "oss");
+    expect(upgradeHrefFor(false)).toBe("/usage");
+    expect(upgradeHrefFor(true)).toBe("/admin/billing");
+    vi.stubEnv("NEXT_PUBLIC_SITE_MODE", "classic");
+    expect(upgradeHrefFor(false)).toBe("/features");
   });
 });
