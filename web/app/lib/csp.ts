@@ -43,8 +43,7 @@
 //   source; the App Builder's Babel and QR encoder are self-hosted.
 // - Networked LOCAL tools (lib/edge/localToolsWeb.ts): en.wikipedia.org,
 //   open-meteo, api.frankfurter.dev.
-// - get.geojs.io: the coarse geo hint LanguageChoicePrompt/WeatherThemeEngine
-//   read. Razorpay: checkout, only reachable when billing is enabled.
+// - Razorpay: checkout, only reachable when billing is enabled.
 // - frame-src: lib/auth.ts's silent-SSO iframe passes through Keycloak's
 //   origin; the App Builder frames a deployed preview on any https host.
 import { getPublicEnv, type PublicValueKey } from "./env";
@@ -72,7 +71,6 @@ const EDGE_AND_TOOL_CONNECT_HOSTS = [
   "https://geocoding-api.open-meteo.com",
   "https://api.open-meteo.com",
   "https://api.frankfurter.dev",
-  "https://get.geojs.io",
   "https://api.razorpay.com",
   "https://lumberjack.razorpay.com",
 ];

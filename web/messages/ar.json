@@ -239,7 +239,7 @@
     "newToVegaduta": "جديد في VegaDūta؟",
     "startFree": "ابدأ مجاناً",
     "tryWithoutAccount": "أو جربه بدون حساب",
-    "trustLine": "تسجيل دخول آمن · تبقى بياناتك في مساحة عملك ومنطقتك",
+    "trustLine": "تسجيل دخول آمن · بياناتك معزولة عن مساحات العمل الأخرى",
     "local": {
       "signin": {
         "forgotPassword": "Forgot password?",
@@ -3884,7 +3884,7 @@
     "atlas_mobile_body": "دردشة ومهام سريعة وسير عمل وموافقات على هاتفك، مع ذكاء اصطناعي على الجهاز في الأجهزة القادرة. حاليًا إصدار تجريبي تنزّله مباشرة.",
     "atlas_mobile_where": "Console → Channels → Mobile → التنزيل.",
     "atlas_security_title": "الأمان افتراضيًا",
-    "atlas_security_body": "تسجيل دخول عبر Keycloak (OIDC و PKCE)، ومفاتيح مزوّدين وأسرار قنوات مشفرة بـ AES، ومخطط قاعدة بيانات معزول لكل مساحة عمل، وتصدير كامل ومحو عند الطلب.",
+    "atlas_security_body": "تسجيل دخول عبر Keycloak (OIDC و PKCE)، ومفاتيح مزوّدين وأسرار قنوات مشفرة بـ AES، ومخطط قاعدة بيانات معزول لكل مساحة عمل، وتصدير ومحو عند الطلب.",
     "atlas_security_where": "كل حساب، منذ الدقيقة الأولى.",
     "atlas_touch_title": "اللمس — الأجهزة",
     "atlas_touch_where": "غير متاح بعد.",
@@ -4088,7 +4088,7 @@
     "security_verified_title": "حسابات موثقة",
     "security_verified_body": "توثيق البريد الإلكتروني مطلوب قبل الوصول إلى لوحة التحكم.",
     "security_data_title": "بياناتك، ملكك",
-    "security_data_body": "تصدير كامل للبيانات ومحوها عند الطلب — أنت المتحكم في معلوماتك.",
+    "security_data_body": "تصدير للبيانات ومحوها عند الطلب — أنت المتحكم في معلوماتك.",
     "security_transport_title": "نقل مشفّر",
     "security_transport_body": "يتم تقديمه بالكامل عبر HTTPS من خلال شبكة Cloudflare العالمية.",
     "closing_badge": "وكيلك الذكي الاصطناعي",
