@@ -4,7 +4,16 @@ import { NAV_SECTIONS } from "./navSections";
 
 // Authenticated console routes that must stay reachable from the rail. Add a route
 // here when a page ships without a nav row would otherwise orphan it.
-const REQUIRED_NAV_ROUTES = ["/assistant", "/roi", "/admin/payments", "/agents/quality", "/agents/turns", "/insights", "/usage", "/admin/runtime-settings"];
+const REQUIRED_NAV_ROUTES = [
+  "/assistant",
+  "/roi",
+  "/admin/payments",
+  "/agents/quality",
+  "/agents/turns",
+  "/insights",
+  "/usage",
+  "/admin/runtime-settings",
+];
 
 describe("navSections", () => {
   // The blueprint is split into two halves (navSections.ts assembles them).
@@ -28,5 +37,13 @@ describe("navSections", () => {
     expect(find("/admin/payments")?.perm).toBe("MANAGE_AGENTS");
     expect(find("/agents/turns")?.perm).toBe("VIEW_AUDIT_LOG");
     expect(find("/admin/runtime-settings")?.perm).toBe("MANAGE_TENANT_SETTINGS");
+  });
+});
+
+describe("data usage nav row", () => {
+  // Matches the backend rule on GET /api/tenant/data-usage.
+  it("needs the data-governance permission", () => {
+    const item = NAV_SECTIONS.flatMap((section) => section.items).find((i) => i.href === "/data-usage");
+    expect(item?.perm).toBe("MANAGE_DATA_GOVERNANCE");
   });
 });
