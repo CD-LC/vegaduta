@@ -234,8 +234,8 @@ class BuiltInToolClassificationsTest {
         java.util.TreeSet<String> declared = new java.util.TreeSet<>();
         try (var files = java.nio.file.Files.walk(coreDir, 16)) {
             for (java.nio.file.Path f : (Iterable<java.nio.file.Path>) files
-                .filter(x -> x.toString().endsWith(".java") && x.toString().contains("/src/main/java/")
-                    && !x.toString().contains("/target/"))::iterator) {
+                .filter(x -> x.toString().endsWith(".java") && x.toString().replace('\\', '/').contains("/src/main/java/")
+                    && !x.toString().replace('\\', '/').contains("/target/"))::iterator) {
                 String src = java.nio.file.Files.readString(f);
                 if (!java.util.regex.Pattern.compile("\\bimplements\\b[^{]*\\bToolCallback\\b").matcher(src).find()) {
                     continue;

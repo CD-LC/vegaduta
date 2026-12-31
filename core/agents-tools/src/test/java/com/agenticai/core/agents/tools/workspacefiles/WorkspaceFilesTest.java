@@ -48,7 +48,11 @@ class WorkspaceFilesTest {
         assertTrue(inside.startsWith(root.toRealPath()));
         // A symlink inside the root pointing out is refused too.
         Path link = root.resolve("link");
-        Files.createSymbolicLink(link, Path.of("/"));
+        try {
+            Files.createSymbolicLink(link, Path.of("/"));
+        } catch (java.nio.file.FileSystemException e) {
+            org.junit.jupiter.api.Assumptions.abort("this account cannot create symlinks");
+        }
         assertThrows(IOException.class, () -> files.resolve("link/anything"));
     }
 

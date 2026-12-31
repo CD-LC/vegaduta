@@ -101,6 +101,7 @@ class McpStdioParamsSandboxTest {
         McpDynamicConfig c = config("npx", List.of("-y", "pkg"), Map.of());
         ServerParameters p =
                 new McpStdioParamsBuilder(new McpStdioCommandGuard(""), sidecarOff(), base, s).stdioParamsFor(c);
-        assertThat(p.getCommand()).isEqualTo("npx");
+        boolean windows = System.getProperty("os.name").startsWith("Windows");
+        assertThat(p.getCommand()).isEqualTo(windows ? "npx.cmd" : "npx");
     }
 }

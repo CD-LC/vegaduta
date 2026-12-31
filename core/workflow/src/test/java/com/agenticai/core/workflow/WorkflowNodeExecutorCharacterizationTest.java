@@ -166,7 +166,9 @@ class WorkflowNodeExecutorCharacterizationTest
                 "\"hi\"", run(node("code", Map.of("operation", "json_stringify")), "hi").output());
         assertEquals(
                 "{\n  \"a\" : 1\n}",
-                run(node("code", Map.of("operation", "json_parse")), "{\"a\":1}").output());
+                run(node("code", Map.of("operation", "json_parse")), "{\"a\":1}")
+                        .output()
+                        .replace("\r\n", "\n"));
     }
 
     @Test

@@ -1,5 +1,7 @@
 package com.agenticai.core.agents.tools.stdiosandbox;
 
+import org.junit.jupiter.api.condition.OS;
+import org.junit.jupiter.api.condition.DisabledOnOs;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
@@ -9,6 +11,7 @@ import java.nio.file.Path;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 
+@DisabledOnOs(value = OS.WINDOWS, disabledReason = "uses Unix paths; Linux CI covers it")
 class SeatbeltProfileTest {
 
     private static final Path DATA = Path.of("/Users/test/.vegaduta/mcp-package-cache/npm-cache/abc/sandbox");

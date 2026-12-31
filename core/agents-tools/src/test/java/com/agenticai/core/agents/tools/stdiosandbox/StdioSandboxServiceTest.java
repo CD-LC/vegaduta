@@ -1,5 +1,7 @@
 package com.agenticai.core.agents.tools.stdiosandbox;
 
+import org.junit.jupiter.api.condition.OS;
+import org.junit.jupiter.api.condition.DisabledOnOs;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
@@ -171,6 +173,7 @@ class StdioSandboxServiceTest {
     }
 
     @Test
+    @DisabledOnOs(value = OS.WINDOWS, disabledReason = "uses Unix paths")
     void linuxPrefersBubblewrapAndMasksHome(@TempDir Path dir) {
         FakeHost h = FakeHost.linuxWithBwrap();
         h.pathDirs = List.of(Path.of("/home/test/.nvm/versions/node/v22/bin"), Path.of("/usr/bin"));
@@ -231,6 +234,7 @@ class StdioSandboxServiceTest {
     }
 
     @Test
+    @DisabledOnOs(value = OS.WINDOWS, disabledReason = "uses Unix paths")
     void thePrivateRootIsMaskedFromTheMacProfileButTheDataDirStaysReadable(@TempDir Path dir) throws Exception {
         Path root = Files.createDirectories(dir.resolve("cache")).toRealPath();
         StdioSandboxService s = service(props(StdioSandboxMode.OS), FakeHost.mac());
@@ -258,7 +262,12 @@ class StdioSandboxServiceTest {
     @Test
     void aSymlinkedDataDirIsRefused(@TempDir Path dir) throws Exception {
         Path target = Files.createDirectory(dir.resolve("real"));
-        Path link = Files.createSymbolicLink(dir.resolve("link"), target);
+        Path link = dir.resolve("link");
+        try {
+            Files.createSymbolicLink(link, target);
+        } catch (java.nio.file.FileSystemException e) {
+            org.junit.jupiter.api.Assumptions.abort("this account cannot create symlinks");
+        }
         StdioSandboxService s = service(props(StdioSandboxMode.OS), FakeHost.mac());
         assertThatThrownBy(() -> wrap(s, "srv", link)).isInstanceOf(StdioSandboxException.class);
     }

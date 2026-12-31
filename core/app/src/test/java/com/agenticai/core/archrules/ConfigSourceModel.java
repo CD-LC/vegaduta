@@ -347,7 +347,7 @@ final class ConfigSourceModel {
     }
 
     private static Path moduleResources(Path javaFile) {
-        String s = javaFile.toString();
+        String s = javaFile.toString().replace('\\', '/');
         int i = s.indexOf("/src/main/java/");
         return Path.of(s.substring(0, i) + "/src/main/resources");
     }
@@ -622,8 +622,8 @@ final class ConfigSourceModel {
         try (Stream<Path> walk = Files.walk(dir)) {
             return walk.filter(Files::isRegularFile)
                     .filter(p -> p.toString().endsWith(suffix))
-                    .filter(p -> p.toString().contains(mustContain))
-                    .filter(p -> !p.toString().contains("/target/"))
+                    .filter(p -> p.toString().replace('\\', '/').contains(mustContain))
+                    .filter(p -> !p.toString().replace('\\', '/').contains("/target/"))
                     .sorted()
                     .toList();
         } catch (IOException e) {

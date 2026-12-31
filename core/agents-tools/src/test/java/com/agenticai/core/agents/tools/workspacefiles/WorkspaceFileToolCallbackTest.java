@@ -15,6 +15,7 @@ class WorkspaceFileToolCallbackTest {
     @TempDir Path root;
     @TempDir Path outside;
     WorkspaceFiles files;
+    boolean symlinks = true;
 
     @BeforeEach
     void setUp() throws Exception {
@@ -22,7 +23,11 @@ class WorkspaceFileToolCallbackTest {
         Files.createDirectories(root.resolve("demo/src"));
         Files.writeString(root.resolve("demo/README.md"), "line one\nline two\n");
         Files.writeString(outside.resolve("secret.txt"), "nope");
-        Files.createSymbolicLink(root.resolve("demo/escape"), outside);
+        try {
+            Files.createSymbolicLink(root.resolve("demo/escape"), outside);
+        } catch (java.nio.file.FileSystemException e) {
+            symlinks = false; // Windows without Developer Mode
+        }
     }
 
     private JsonNode call(WorkspaceFileToolCallback.Kind kind, String json) throws Exception {
@@ -42,6 +47,9 @@ class WorkspaceFileToolCallbackTest {
     }
 
     @Test
+    @org.junit.jupiter.api.condition.DisabledOnOs(
+            value = org.junit.jupiter.api.condition.OS.WINDOWS,
+            disabledReason = "POSIX file permissions")
     void writtenFilesAndNewFoldersAreOpenToTheSandboxUser() throws Exception {
         call(
                 WorkspaceFileToolCallback.Kind.WRITE,
@@ -81,6 +89,7 @@ class WorkspaceFileToolCallbackTest {
 
     @Test
     void nothingOutsideTheWorkspaceCanBeReadOrWritten() throws Exception {
+        org.junit.jupiter.api.Assumptions.assumeTrue(symlinks, "needs a symlink");
         for (String path :
                 new String[] {
                     "../x.txt", "/etc/passwd", "demo/../../x", "demo/escape/secret.txt"

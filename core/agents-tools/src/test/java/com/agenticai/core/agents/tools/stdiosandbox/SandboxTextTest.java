@@ -1,5 +1,7 @@
 package com.agenticai.core.agents.tools.stdiosandbox;
 
+import org.junit.jupiter.api.condition.OS;
+import org.junit.jupiter.api.condition.DisabledOnOs;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -27,6 +29,7 @@ class SandboxTextTest {
     }
 
     @Test
+    @DisabledOnOs(value = OS.WINDOWS, disabledReason = "uses Unix paths")
     void requirePathNeedsAnAbsolutePath() {
         assertThrows(StdioSandboxException.class, () -> SandboxText.requirePath(null, "root"));
         assertThrows(
@@ -54,6 +57,7 @@ class SandboxTextTest {
     }
 
     @Test
+    @DisabledOnOs(value = OS.WINDOWS, disabledReason = "uses Unix paths")
     void requireMountPathRefusesTheMountParserSeparators() {
         assertEquals("/mnt/data", SandboxText.requireMountPath(Path.of("/mnt/data"), "mount"));
         for (Path bad :
@@ -69,6 +73,21 @@ class SandboxTextTest {
         assertThrows(
                 StdioSandboxException.class,
                 () -> SandboxText.requireMountPath(Path.of("/mnt/a:b"), "mount"));
+    }
+
+    @Test
+    void mountTextAllowsAWindowsDrivePathAndNothingElseWithAColon() {
+        assertEquals(
+                "C:\\data\\mcp", SandboxText.requireMountText("C:\\data\\mcp", "mount"));
+        for (String bad :
+                new String[] {
+                    "C:\\a,b", "C:\\a\"b", "C:\\a:b", "C:/a", "/mnt/a:b", "/mnt/a\\b", "CD:\\a"
+                }) {
+            assertThrows(
+                    StdioSandboxException.class,
+                    () -> SandboxText.requireMountText(bad, "mount"),
+                    bad);
+        }
     }
 
     @Test
