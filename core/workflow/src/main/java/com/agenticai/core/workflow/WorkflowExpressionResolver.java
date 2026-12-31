@@ -124,7 +124,7 @@ public class WorkflowExpressionResolver {
     /**
      * Runs one throwaway resolve / condition / recipient render at bean construction, so the resolver's own
      * classes (context, Jackson tree walking, per-field apply) and the library's are initialised at startup
-     * and never billed to the first real node's wall budget (default 50 ms). Once per JVM; no run id, so
+     * and never billed to the first real node's wall budget (default 250 ms). Once per JVM; no run id, so
      * nothing touches the store. Best effort.
      */
     private void warmUp() {

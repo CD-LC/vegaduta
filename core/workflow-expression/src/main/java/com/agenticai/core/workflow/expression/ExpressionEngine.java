@@ -51,7 +51,7 @@ public final class ExpressionEngine {
 
     /**
      * Loads and initialises every class a first request would otherwise load inside its own wall
-     * budget (the 50 ms default flaked in a cold JVM): the built-in registry, parser, evaluator,
+     * budget (the earlier 50 ms default flaked in a cold JVM): the built-in registry, parser, evaluator,
      * Jackson tree handling, date/regex/JSON functions and the linter. Idempotent and once per JVM;
      * called from every engine constructor and, eagerly, from the Spring beans that own an engine
      * (the resolver and the evaluate service), so it runs at startup and never on the first user

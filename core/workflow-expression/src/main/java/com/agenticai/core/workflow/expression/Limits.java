@@ -17,9 +17,13 @@ public record Limits(
         boolean strict,
         LongSupplier nanoTime) {
 
+    /**
+     * The wall budget is elapsed time, so a GC pause or CPU throttling counts against it; 250 ms
+     * leaves room for that on a small container. {@code maxSteps} is what bounds the actual work.
+     */
     public static Limits defaults() {
         return new Limits(
-                2_000, 500, 20_000, 50_000_000L, 256 * 1024, 200, 64, false, System::nanoTime);
+                2_000, 500, 20_000, 250_000_000L, 256 * 1024, 200, 64, false, System::nanoTime);
     }
 
     public Limits withMaxSourceLength(int v) {

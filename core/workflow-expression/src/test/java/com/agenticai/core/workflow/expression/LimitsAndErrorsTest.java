@@ -24,7 +24,7 @@ class LimitsAndErrorsTest {
         assertEquals(2_000, d.maxSourceLength());
         assertEquals(500, d.maxNodes());
         assertEquals(20_000, d.maxSteps());
-        assertEquals(50_000_000L, d.maxWallNanos());
+        assertEquals(250_000_000L, d.maxWallNanos());
         assertEquals(256 * 1024, d.maxResultChars());
         assertEquals(200, d.maxRegexLength());
         assertEquals(false, d.strict());
@@ -79,7 +79,7 @@ class LimitsAndErrorsTest {
         AtomicLong now = new AtomicLong();
         Limits l =
                 Limits.defaults()
-                        .withNanoTime(() -> now.addAndGet(20_000_000L)); // every read costs 20 ms
+                        .withNanoTime(() -> now.addAndGet(100_000_000L)); // every read costs 100 ms
         ExpressionException e = fail(l, "1+2+3+4");
         assertTrue(
                 e.getMessage().toLowerCase().contains("long")

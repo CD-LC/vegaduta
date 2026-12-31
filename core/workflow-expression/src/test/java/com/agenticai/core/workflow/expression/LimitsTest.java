@@ -18,7 +18,7 @@ class LimitsTest {
         assertEquals(2_000, d.maxSourceLength());
         assertEquals(500, d.maxNodes());
         assertEquals(20_000, d.maxSteps());
-        assertEquals(50_000_000L, d.maxWallNanos());
+        assertEquals(250_000_000L, d.maxWallNanos());
         assertEquals(256 * 1024, d.maxResultChars());
         assertEquals(200, d.maxRegexLength());
         assertEquals(64, d.maxDepth());
