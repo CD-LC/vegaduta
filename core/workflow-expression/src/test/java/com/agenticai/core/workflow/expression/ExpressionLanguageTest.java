@@ -5,19 +5,20 @@ import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
+import org.junit.jupiter.api.Test;
+
 import java.time.Clock;
 import java.time.Instant;
 import java.time.ZoneOffset;
 import java.util.List;
 import java.util.Map;
-import org.junit.jupiter.api.Test;
 
 /** Grammar, operators, typing rules, roots and template rendering (spec 3.1-3.3). */
 class ExpressionLanguageTest {
 
     private static final String JSON =
             "{\"price\":10,\"qty\":3,\"name\":\"Ada\",\"flag\":true,\"nothing\":null,"
-                    + "\"items\":[{\"p\":1.5,\"n\":\"a\"},{\"p\":2,\"n\":\"b\"}],\"nested\":{\"deep\":{\"v\":7}},\"d\":1.0}";
+                + "\"items\":[{\"p\":1.5,\"n\":\"a\"},{\"p\":2,\"n\":\"b\"}],\"nested\":{\"deep\":{\"v\":7}},\"d\":1.0}";
     // Generous wall time: these tests check semantics, not the default budget (LimitsAndErrorsTest
     // covers that).
     private final ExpressionEngine engine =

@@ -5,8 +5,9 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import java.util.concurrent.atomic.AtomicLong;
 import org.junit.jupiter.api.Test;
+
+import java.util.concurrent.atomic.AtomicLong;
 
 /** Every limit in spec 3.5 trips with small injected limits, and errors carry source positions. */
 class LimitsAndErrorsTest {
@@ -96,10 +97,12 @@ class LimitsAndErrorsTest {
         fail(l, "'x'.padStart(1000)");
         fail(
                 l,
-                "join(map([1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22], x => 'abcdefgh'), ',')");
+                "join(map([1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22], x =>"
+                        + " 'abcdefgh'), ',')");
         fail(
                 l,
-                "toJson(map([1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30], x => 'abcdefgh'))");
+                "toJson(map([1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30],"
+                    + " x => 'abcdefgh'))");
         assertEquals(
                 100,
                 ((String) new ExpressionEngine(l).evaluate("'x'.padStart(100, 'x')", ctx))
@@ -128,7 +131,8 @@ class LimitsAndErrorsTest {
                 ExpressionException.class,
                 () ->
                         e.evaluate(
-                                "replace(padStart('', 200000, 'a'), 'a', padStart('', 200000, 'b'))",
+                                "replace(padStart('', 200000, 'a'), 'a', padStart('', 200000,"
+                                        + " 'b'))",
                                 ctx));
         assertThrows(
                 ExpressionException.class,

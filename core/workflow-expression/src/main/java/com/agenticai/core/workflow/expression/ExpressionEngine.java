@@ -2,6 +2,7 @@ package com.agenticai.core.workflow.expression;
 
 import com.agenticai.core.workflow.expression.Diagnostic.Severity;
 import com.agenticai.core.workflow.expression.TemplateScanner.Match;
+
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.LinkedHashSet;
@@ -51,11 +52,11 @@ public final class ExpressionEngine {
 
     /**
      * Loads and initialises every class a first request would otherwise load inside its own wall
-     * budget (the earlier 50 ms default flaked in a cold JVM): the built-in registry, parser, evaluator,
-     * Jackson tree handling, date/regex/JSON functions and the linter. Idempotent and once per JVM;
-     * called from every engine constructor and, eagerly, from the Spring beans that own an engine
-     * (the resolver and the evaluate service), so it runs at startup and never on the first user
-     * expression.
+     * budget (the earlier 50 ms default flaked in a cold JVM): the built-in registry, parser,
+     * evaluator, Jackson tree handling, date/regex/JSON functions and the linter. Idempotent and
+     * once per JVM; called from every engine constructor and, eagerly, from the Spring beans that
+     * own an engine (the resolver and the evaluate service), so it runs at startup and never on the
+     * first user expression.
      */
     public static void warmUp() {
         if (warmedUp) {
@@ -91,9 +92,12 @@ public final class ExpressionEngine {
                     "$trigger?.body.k ?? 0",
                     "$item + $index + $items.length",
                     "formatDate($now, 'yyyy-MM-dd') + addDays($now, 1)",
-                    "regexReplace($json.s, 'x+', 'y') + replace('a-b', '-', '+') + split('a,b', ',').join('|')",
-                    "toJson({a: $json.a.filter(x => x > 1).sort().reverse(), b: keys($json)}) + base64('x') + urlEncode('a b')",
-                    "round(avg([1,2,3]), 1) + sum($json.a) + toFixed(1.234, 2) + coalesce(null, 1) + typeOf($json)",
+                    "regexReplace($json.s, 'x+', 'y') + replace('a-b', '-', '+') + split('a,b',"
+                            + " ',').join('|')",
+                    "toJson({a: $json.a.filter(x => x > 1).sort().reverse(), b: keys($json)}) +"
+                            + " base64('x') + urlEncode('a b')",
+                    "round(avg([1,2,3]), 1) + sum($json.a) + toFixed(1.234, 2) + coalesce(null, 1)"
+                            + " + typeOf($json)",
                 };
                 for (String e : expressions) {
                     try {
@@ -105,7 +109,8 @@ public final class ExpressionEngine {
                 warm.renderValue("{{ $json.a }}", ctx);
                 warm.renderValue("{{ $json.s }}", ctx, true);
                 warm.render(
-                        "{{ $json.a[0] }} {{ toJson($json) }} {{input}} {{s}} {{ $node[\"Fetch\"].items[0].name }}",
+                        "{{ $json.a[0] }} {{ toJson($json) }} {{input}} {{s}} {{"
+                                + " $node[\"Fetch\"].items[0].name }}",
                         ctx,
                         true);
                 warm.lint(
