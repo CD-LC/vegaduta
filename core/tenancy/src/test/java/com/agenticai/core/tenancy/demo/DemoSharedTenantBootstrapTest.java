@@ -12,14 +12,11 @@ import com.agenticai.core.tenancy.Tenant;
 import com.agenticai.core.tenancy.TenantRepository;
 import com.agenticai.core.tenancy.TenantSchemaMigrator;
 import com.agenticai.core.tenancy.TenantStatus;
-
-import org.junit.jupiter.api.Test;
-
 import java.time.Instant;
 import java.util.Optional;
 import java.util.UUID;
-
 import javax.sql.DataSource;
+import org.junit.jupiter.api.Test;
 
 /** A request that arrives while the shared demo schema is still migrating must not use it. */
 class DemoSharedTenantBootstrapTest {
