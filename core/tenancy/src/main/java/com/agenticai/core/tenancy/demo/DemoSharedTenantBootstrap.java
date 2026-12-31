@@ -5,6 +5,8 @@ import com.agenticai.core.tenancy.TenantRepository;
 import com.agenticai.core.tenancy.TenantSchemaGuard;
 import com.agenticai.core.tenancy.TenantSchemaMigrator;
 import com.agenticai.core.tenancy.TenantStatus;
+import java.time.Duration;
+import java.time.Instant;
 import java.sql.Connection;
 import java.sql.SQLException;
 import java.sql.Statement;
@@ -26,6 +28,14 @@ final class DemoSharedTenantBootstrap {
 
     /** The one shared demo workspace's display name (bootstrap only - see {@link #getOrCreate}). */
     private static final String SHARED_DEMO_TENANT_NAME = "Demo Sandbox";
+
+    /**
+     * A row still PROVISIONING after this long was left behind by a process that stopped
+     * mid-bootstrap; the next request finishes it.
+     */
+    static final Duration STALE_PROVISIONING = Duration.ofMinutes(5);
+
+    private static final String NOT_READY = "The no-signup sandbox isn't ready yet. Please try again in a moment.";
 
     private final TenantRepository tenantRepository;
     private final DemoSessionRecorder recorder;
@@ -64,8 +74,10 @@ final class DemoSharedTenantBootstrap {
      * TenantProvisioningService#resolveUniqueSchemaName} relies on for
      * signup), so at most one {@code createProvisioningDemoTenant} insert can
      * ever win; every loser catches {@link DataIntegrityViolationException}
-     * and simply re-reads the winner's row. No distributed lock needed for
-     * something that only ever contends once per deployment's lifetime.
+     * and simply re-reads the winner's row, and is told to retry while the winner
+     * is still migrating (the schema has no usable tables yet). No distributed
+     * lock needed for something that only ever contends once per deployment's
+     * lifetime.
      */
     Tenant getOrCreate() {
         Optional<Tenant> existing = tenantRepository.findBySchemaName(sharedDemoSchema);
@@ -104,9 +116,7 @@ final class DemoSharedTenantBootstrap {
                 dropSchemaQuietly(sharedDemoSchema);
             }
             recorder.markFailed(tenant.getId());
-            throw new DemoSandboxUnavailableException(
-                "The no-signup sandbox isn't ready yet. Please try again in a moment."
-            );
+            throw new DemoSandboxUnavailableException(NOT_READY);
         }
     }
 
@@ -117,7 +127,24 @@ final class DemoSharedTenantBootstrap {
                 "The no-signup sandbox is temporarily unavailable. You can still create a free account."
             );
         }
+        if (tenant.getStatus() == TenantStatus.PROVISIONING) {
+            return finishIfAbandoned(tenant);
+        }
         return tenant;
+    }
+
+    private Tenant finishIfAbandoned(Tenant tenant) {
+        if (tenant.getCreatedAt() != null
+            && tenant.getCreatedAt().isBefore(Instant.now().minus(STALE_PROVISIONING))) {
+            try {
+                // Flyway is idempotent and takes its own lock, so this is safe to repeat.
+                schemaMigrator.migrate(sharedDemoSchema);
+                return recorder.activateSharedDemoTenant(tenant.getId());
+            } catch (RuntimeException e) {
+                log.error("Could not finish the abandoned shared demo sandbox (schema {})", sharedDemoSchema, e);
+            }
+        }
+        throw new DemoSandboxUnavailableException(NOT_READY);
     }
 
     /** Best-effort rollback, same posture (and same reasoning) as {@code TenantProvisioningService#compensate}. */
