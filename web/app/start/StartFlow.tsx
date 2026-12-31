@@ -37,6 +37,7 @@ import { probeE2bCredential, probeMcpServers } from "./probes";
 import { loadWorkspaceSignals } from "./signals";
 import { sendOnboardingEvent } from "./telemetry";
 import { isPersonalEdition } from "../lib/edition";
+import { isServedHref } from "../lib/siteMode";
 
 type StartAgent = { id: string; name?: string; [key: string]: unknown };
 
@@ -385,7 +386,7 @@ export default function StartFlow() {
                   </Button>
                 )
               ) : card.kind === "locked" ? (
-                isPersonalEdition() ? null : (
+                isPersonalEdition() || !isServedHref("/features") ? null : (
                   <Button asChild>
                     <Link href="/features">{t("seePlans")}</Link>
                   </Button>
