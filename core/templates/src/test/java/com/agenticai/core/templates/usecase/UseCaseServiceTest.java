@@ -34,6 +34,7 @@ class UseCaseServiceTest {
         return new UseCaseService(
                 catalog,
                 mock(AgentService.class),
+                mock(ObjectProvider.class),
                 workflows,
                 new TemplateSnapshotService(mapper),
                 mock(ObjectProvider.class),
@@ -45,20 +46,30 @@ class UseCaseServiceTest {
 
     @Test
     void everyPackResolvesToAConnectedGraphThatSendsNothing() {
-        assertThat(catalog.all()).extracting(UseCasePack::id).containsExactlyElementsOf(UseCaseCatalog.IDS);
+        assertThat(catalog.all())
+                .extracting(UseCasePack::id)
+                .containsExactlyElementsOf(UseCaseCatalog.IDS);
         for (UseCasePack pack : catalog.all()) {
             Map<String, String> ids = new HashMap<>();
             ids.put("@knowledge@", UUID.randomUUID().toString());
-            pack.agents().forEach(a -> ids.put("@agent:" + a.ref() + "@", UUID.randomUUID().toString()));
+            pack.agents()
+                    .forEach(a -> ids.put("@agent:" + a.ref() + "@", UUID.randomUUID().toString()));
 
             WorkflowGraphDto graph = service.graphOf(pack, ids);
 
-            assertThat(mapper.valueToTree(graph).toString()).as(pack.id()).doesNotContain("@agent:", "@knowledge@");
-            var nodeIds = graph.nodes().stream().map(WorkflowNodeDto::id).collect(Collectors.toSet());
-            assertThat(graph.edges()).allSatisfy(e -> assertThat(nodeIds).contains(e.source(), e.target()));
+            assertThat(mapper.valueToTree(graph).toString())
+                    .as(pack.id())
+                    .doesNotContain("@agent:", "@knowledge@");
+            var nodeIds =
+                    graph.nodes().stream().map(WorkflowNodeDto::id).collect(Collectors.toSet());
+            assertThat(graph.edges())
+                    .allSatisfy(e -> assertThat(nodeIds).contains(e.source(), e.target()));
             // Only reviewable results: no email/chat output, no tool, HTTP or code node.
             assertThat(graph.nodes())
-                    .noneMatch(n -> List.of("tool", "http", "code", "bulk_email", "device_control").contains(n.type()));
+                    .noneMatch(
+                            n ->
+                                    List.of("tool", "http", "code", "bulk_email", "device_control")
+                                            .contains(n.type()));
             assertThat(graph.nodes())
                     .filteredOn(n -> n.type().equals("output"))
                     .allMatch(n -> "log".equals(n.config().get("channel")));
@@ -75,7 +86,8 @@ class UseCaseServiceTest {
     @Test
     void aPackNeedingKnowledgeFailsClearlyWhenTheKnowledgeBaseIsOff() {
         when(workflows.listAll()).thenReturn(List.of());
-        when(workflows.create(any(), any(), any())).thenThrow(new AssertionError("must not get this far"));
+        when(workflows.create(any(), any(), any()))
+                .thenThrow(new AssertionError("must not get this far"));
 
         assertThatThrownBy(() -> service.install(catalog.find("support-resolution").orElseThrow()))
                 .isInstanceOf(FeatureUnavailableException.class)

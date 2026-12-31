@@ -6781,7 +6781,8 @@
     "noAgentNeeded": "Nenhum agente necessário",
     "noMatches": "Nenhum modelo corresponde a essa busca. Tente outra palavra ou limpe o filtro de categoria.",
     "searchPlaceholder": "Pesquisar modelos",
-    "stepsCount": "{count} etapas"
+    "stepsCount": "{count} etapas",
+    "useCasesLinkText": "Ou instale um caso de uso pronto para executar com dados de exemplo."
   },
   "workflowTemplates": {
     "categoryEcommerceRetail": "E-commerce e varejo",
@@ -36396,5 +36397,23 @@
     "unpin": "Unpin",
     "pinned": "Pinned",
     "event_UNPINNED": "Unpinned"
+  },
+  "useCases": {
+    "eyebrow": "Casos de uso",
+    "title": "Casos de uso prontos para executar",
+    "subtitle": "Instale um e execute-o com dados de exemplo. Nada é enviado, pago ou executado: os resultados aguardam a sua revisão.",
+    "loading": "Carregando casos de uso",
+    "install": "Instalar",
+    "installing": "Instalando",
+    "installed": "Instalado no seu espaço de trabalho.",
+    "openWorkflow": "Abrir o fluxo de trabalho",
+    "sampleLabel": "Dados de exemplo",
+    "run": "Executar com este exemplo",
+    "running": "Iniciando",
+    "viewRun": "Acompanhar a execução",
+    "approvals": "Abrir aprovações",
+    "errLoad": "Não foi possível carregar os casos de uso.",
+    "errAction": "Isso não funcionou. Tente novamente.",
+    "listedAs": "Voltar aos modelos de fluxo de trabalho"
   }
 }

@@ -52,7 +52,8 @@ class UseCasePacksIT extends AbstractContextIT {
         // The model servers here are on this machine; the SSRF guard needs them named.
         registry.add("app.security.outbound.allowed-private-hosts", () -> "127.0.0.1,localhost");
         registry.add("app.local-llm.bootstrap.enabled", () -> "true");
-        registry.add("app.local-llm.bootstrap.base-url", () -> REAL_URL != null ? REAL_URL : MOCK.url());
+        registry.add(
+                "app.local-llm.bootstrap.base-url", () -> REAL_URL != null ? REAL_URL : MOCK.url());
         registry.add("app.local-llm.bootstrap.model", () -> MODEL);
         registry.add("app.local-llm.bootstrap.retry-delay-ms", () -> "500");
         registry.add("app.embeddings.provider", () -> "openai-compatible");
@@ -72,7 +73,13 @@ class UseCasePacksIT extends AbstractContextIT {
     void newTenant() throws InterruptedException {
         if (tenants.findBySchemaName(SCHEMA).isEmpty()) {
             Tenant tenant =
-                    new Tenant(SCHEMA, TenantPlan.FREE, SCHEMA, "agentic-ai", AccountType.B2C, ExperienceMode.SIMPLE);
+                    new Tenant(
+                            SCHEMA,
+                            TenantPlan.FREE,
+                            SCHEMA,
+                            "agentic-ai",
+                            AccountType.B2C,
+                            ExperienceMode.SIMPLE);
             tenant.markActive();
             tenants.save(tenant);
         }
@@ -114,9 +121,9 @@ class UseCasePacksIT extends AbstractContextIT {
         Result poor = run(workflowId, "lead-qualification", "poor-fit");
         if (REAL_URL == null) {
             assertThat(good.approvals()).isOne();
-            assertThat(good.trace()).contains("Approved draft (not sent)", "Subject:");
+            assertThat(good.trace()).contains("Approved draft (not sent)", "The Larkfield team");
             assertThat(poor.approvals()).isZero();
-            assertThat(poor.trace()).doesNotContain("Subject:");
+            assertThat(poor.trace()).doesNotContain("The Larkfield team");
         }
     }
 
@@ -139,7 +146,8 @@ class UseCasePacksIT extends AbstractContextIT {
         Result triage = run(workflowId, "incident-triage", "pool-exhausted");
         assertThat(triage.approvals()).isOne();
         if (REAL_URL == null) {
-            assertThat(triage.trace()).contains("SEVERITY: SEV1", "Triage report (nothing executed)");
+            assertThat(triage.trace())
+                    .contains("SEVERITY: SEV1", "Triage report (nothing executed)");
         }
     }
 
@@ -168,7 +176,10 @@ class UseCasePacksIT extends AbstractContextIT {
         while (status.equals("AWAITING_APPROVAL") && approved < 3) {
             List<UUID> pending =
                     jdbc.queryForList(
-                            "SELECT id FROM " + SCHEMA + ".approval_request WHERE status = 'PENDING'", UUID.class);
+                            "SELECT id FROM "
+                                    + SCHEMA
+                                    + ".approval_request WHERE status = 'PENDING'",
+                            UUID.class);
             assertThat(pending).hasSize(1);
             approvals.approve(pending.get(0), "it-approver");
             approved++;
@@ -176,7 +187,8 @@ class UseCasePacksIT extends AbstractContextIT {
         }
         String trace = String.valueOf(row(response.id()).get("trace_json"));
         System.out.printf(
-                "USECASE %s/%s model=%s approvals=%d status=%s%n%s%n", packId, sampleId, MODEL, approved, status, trace);
+                "USECASE %s/%s model=%s approvals=%d status=%s%n%s%n",
+                packId, sampleId, MODEL, approved, status, trace);
         assertThat(status).as(trace).isEqualTo("COMPLETED");
         // A guardrail refusal completes the run too, so it has to be looked for.
         assertThat(trace).doesNotContain("Auto-approved", "prompt injection or jailbreak");

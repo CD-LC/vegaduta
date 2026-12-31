@@ -26,17 +26,17 @@ export default function UseCasesPage() {
   const [samples, setSamples] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [loadFailed, setLoadFailed] = useState(false);
 
   useEffect(() => {
     let live = true;
     api
       .listUseCases()
       .then((res) => live && setUseCases(res.useCases))
-      .catch(() => live && setError(t("errLoad")));
+      .catch(() => live && setLoadFailed(true));
     return () => {
       live = false;
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- load once; t is stable per locale
   }, []);
 
   const fail = (err: unknown) => {
@@ -85,14 +85,14 @@ export default function UseCasesPage() {
         </Link>
       </div>
 
-      {error && (
+      {(error || loadFailed) && (
         <Alert variant="destructive" className="mb-4">
           <AlertCircle aria-hidden="true" />
-          <AlertDescription>{error}</AlertDescription>
+          <AlertDescription>{error || t("errLoad")}</AlertDescription>
         </Alert>
       )}
 
-      {!useCases && !error && (
+      {!useCases && !loadFailed && (
         <p role="status" className="text-sm text-muted-foreground">
           {t("loading")}
         </p>

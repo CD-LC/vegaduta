@@ -15,7 +15,8 @@ Their approval steps set `requireHuman`, so they wait for a person even though a
 otherwise auto-approved unless the workspace has an approval policy for it.
 
 What the packs do not do: no email or message is sent, no payment is made and no command is run. Their
-outputs only appear in the run record, and their agents may call one tool, knowledge search.
+outputs only appear in the run record. Their agents have no tools and no skills; knowledge search is
+a separate workflow step.
 
 Needs: a model for your workspace, and the knowledge base for the support and triage packs. The packs add
 four workflows and five agents, which count towards your plan's limits.

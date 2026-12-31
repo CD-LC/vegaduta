@@ -16,13 +16,18 @@ import org.springframework.stereotype.Component;
 public class UseCaseCatalog {
 
     static final List<String> IDS =
-            List.of("support-resolution", "lead-qualification", "invoice-approval", "incident-triage");
+            List.of(
+                    "support-resolution",
+                    "lead-qualification",
+                    "invoice-approval",
+                    "incident-triage");
 
     private final Map<String, UseCasePack> packs = new LinkedHashMap<>();
 
     public UseCaseCatalog(ObjectMapper objectMapper) {
         for (String id : IDS) {
-            try (InputStream in = new ClassPathResource("use-cases/" + id + ".json").getInputStream()) {
+            try (InputStream in =
+                    new ClassPathResource("use-cases/" + id + ".json").getInputStream()) {
                 packs.put(id, objectMapper.readValue(in, UseCasePack.class));
             } catch (IOException e) {
                 throw new UncheckedIOException("Could not read use-case pack " + id, e);

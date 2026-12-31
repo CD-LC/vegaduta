@@ -2,6 +2,7 @@ package com.agenticai.core.templates.usecase;
 
 import com.agenticai.core.agents.core.AgentService;
 import com.agenticai.core.agents.dto.AgentResponse;
+import com.agenticai.core.agents.skills.SkillService;
 import com.agenticai.core.audit.AuditLogService;
 import com.agenticai.core.audit.AuditOutcome;
 import com.agenticai.core.knowledge.Chunker;
@@ -38,11 +39,17 @@ import org.springframework.stereotype.Service;
 @Service
 public class UseCaseService {
 
-    /** The only tool a pack agent may call. Read-only. */
-    static final Set<String> AGENT_TOOLS = Set.of("search_knowledge_base");
+    /**
+     * Pack agents get no tools: the workflow hands each one everything it needs. An empty
+     * allow-list means every tool, so this names one that does not exist. With tools attached,
+     * small local models are asked to answer as a JSON tool call and drop the reply format the pack
+     * relies on.
+     */
+    static final Set<String> AGENT_TOOLS = Set.of("usecase:none");
 
     private final UseCaseCatalog catalog;
     private final AgentService agentService;
+    private final ObjectProvider<SkillService> skills;
     private final WorkflowService workflowService;
     private final TemplateSnapshotService snapshotService;
     private final ObjectProvider<KnowledgeCollectionService> collections;
@@ -54,6 +61,7 @@ public class UseCaseService {
     public UseCaseService(
             UseCaseCatalog catalog,
             AgentService agentService,
+            ObjectProvider<SkillService> skills,
             WorkflowService workflowService,
             TemplateSnapshotService snapshotService,
             ObjectProvider<KnowledgeCollectionService> collections,
@@ -63,6 +71,7 @@ public class UseCaseService {
             ObjectMapper objectMapper) {
         this.catalog = catalog;
         this.agentService = agentService;
+        this.skills = skills;
         this.workflowService = workflowService;
         this.snapshotService = snapshotService;
         this.collections = collections;
@@ -127,7 +136,8 @@ public class UseCaseService {
         try {
             return objectMapper.readValue(json, WorkflowGraphDto.class);
         } catch (JsonProcessingException e) {
-            throw new IllegalStateException("Use-case pack " + pack.id() + " has an invalid graph", e);
+            throw new IllegalStateException(
+                    "Use-case pack " + pack.id() + " has an invalid graph", e);
         }
     }
 
@@ -151,6 +161,7 @@ public class UseCaseService {
                                                                 design.toString(), agent.name()))
                                                 .id());
         agentService.setAllowedToolNames(id, AGENT_TOOLS);
+        skills.ifAvailable(s -> s.setAgentSettings(id, false, Set.of()));
         return id;
     }
 

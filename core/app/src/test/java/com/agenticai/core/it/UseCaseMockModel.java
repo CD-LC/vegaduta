@@ -14,8 +14,8 @@ import java.util.Locale;
 import java.util.Map;
 
 /**
- * A scripted OpenAI-compatible server for {@link UseCasePacksIT}: chat completions answered from the
- * system prompt and sample text, and bag-of-words embeddings. It proves the wiring, not model
+ * A scripted OpenAI-compatible server for {@link UseCasePacksIT}: chat completions answered from
+ * the system prompt and sample text, and bag-of-words embeddings. It proves the wiring, not model
  * quality.
  */
 final class UseCaseMockModel {
@@ -48,7 +48,10 @@ final class UseCaseMockModel {
         String path = exchange.getRequestURI().getPath();
         byte[] body = exchange.getRequestBody().readAllBytes();
         if (path.endsWith("/models")) {
-            send(exchange, "application/json", JSON.writeValueAsString(Map.of("data", List.of(Map.of("id", "mock-model")))));
+            send(
+                    exchange,
+                    "application/json",
+                    JSON.writeValueAsString(Map.of("data", List.of(Map.of("id", "mock-model")))));
         } else if (path.endsWith("/embeddings")) {
             embeddings(exchange, JSON.readTree(body));
         } else if (path.endsWith("/chat/completions")) {
@@ -72,26 +75,67 @@ final class UseCaseMockModel {
             }
             data.add(Map.of("object", "embedding", "index", i, "embedding", vector));
         }
-        send(exchange, "application/json", JSON.writeValueAsString(Map.of("object", "list", "data", data, "model", "mock-embeddings")));
+        send(
+                exchange,
+                "application/json",
+                JSON.writeValueAsString(
+                        Map.of("object", "list", "data", data, "model", "mock-embeddings")));
     }
 
     private static void chat(HttpExchange exchange, JsonNode request) throws IOException {
         String reply = reply(request.path("messages"));
-        Map<String, Object> usage = Map.of("prompt_tokens", 10, "completion_tokens", 10, "total_tokens", 20);
+        Map<String, Object> usage =
+                Map.of("prompt_tokens", 10, "completion_tokens", 10, "total_tokens", 20);
         Map<String, Object> message = Map.of("role", "assistant", "content", reply);
         if (request.path("stream").asBoolean()) {
             String chunk =
                     JSON.writeValueAsString(
-                            Map.of("id", "mock", "object", "chat.completion.chunk", "created", 0, "model", "mock-model",
-                                    "choices", List.of(Map.of("index", 0, "delta", message, "finish_reason", "stop")),
-                                    "usage", usage));
+                            Map.of(
+                                    "id",
+                                    "mock",
+                                    "object",
+                                    "chat.completion.chunk",
+                                    "created",
+                                    0,
+                                    "model",
+                                    "mock-model",
+                                    "choices",
+                                    List.of(
+                                            Map.of(
+                                                    "index",
+                                                    0,
+                                                    "delta",
+                                                    message,
+                                                    "finish_reason",
+                                                    "stop")),
+                                    "usage",
+                                    usage));
             send(exchange, "text/event-stream", "data: " + chunk + "\n\ndata: [DONE]\n\n");
         } else {
-            send(exchange, "application/json",
+            send(
+                    exchange,
+                    "application/json",
                     JSON.writeValueAsString(
-                            Map.of("id", "mock", "object", "chat.completion", "created", 0, "model", "mock-model",
-                                    "choices", List.of(Map.of("index", 0, "message", message, "finish_reason", "stop")),
-                                    "usage", usage)));
+                            Map.of(
+                                    "id",
+                                    "mock",
+                                    "object",
+                                    "chat.completion",
+                                    "created",
+                                    0,
+                                    "model",
+                                    "mock-model",
+                                    "choices",
+                                    List.of(
+                                            Map.of(
+                                                    "index",
+                                                    0,
+                                                    "message",
+                                                    message,
+                                                    "finish_reason",
+                                                    "stop")),
+                                    "usage",
+                                    usage)));
         }
     }
 
@@ -108,8 +152,8 @@ final class UseCaseMockModel {
         String role = system.toString();
         if (role.contains("first-line support agent")) {
             return user.contains("smoking")
-                    ? "A support lead will follow up.\nREASON: safety and legal threat\nESCALATE: YES"
-                    : "Yes, switches are covered by the 2 year warranty [1].\nESCALATE: NO";
+                    ? "A support lead will follow up.\nREASON: safety and legal threat\nNEEDS_PERSON"
+                    : "Yes, switches are covered by the 2 year warranty [1].\nCAN_ANSWER";
         }
         if (role.contains("You qualify inbound leads")) {
             return user.contains("student")
@@ -117,7 +161,7 @@ final class UseCaseMockModel {
                     : "LEAD: Meera Iyer, Operations Manager, Harbourline Freight\nNEED: rota rebuilt by hand\nQUALIFIED: YES";
         }
         if (role.contains("first outreach email")) {
-            return "Subject: Friday rotas\nHi Meera, could we take 15 minutes to talk about your night shift?\nThe Larkfield team";
+            return "Hi Meera, could we take 15 minutes to talk about your night shift?\nThe Larkfield team";
         }
         if (role.contains("check an extracted invoice")) {
             return "PO-7001 open: yes\nRECOMMEND: APPROVE";
@@ -132,9 +176,21 @@ final class UseCaseMockModel {
         return invoice("Cedar Office Supplies", "CED-0457", "PO-7001", 4000, 720, 4720);
     }
 
-    private static String invoice(String vendor, String number, String po, int subtotal, int tax, int total) {
-        return "{\"vendor\":\"" + vendor + "\",\"invoice_number\":\"" + number + "\",\"po_number\":\"" + po
-                + "\",\"currency\":\"INR\",\"subtotal\":" + subtotal + ",\"tax\":" + tax + ",\"total\":" + total + "}";
+    private static String invoice(
+            String vendor, String number, String po, int subtotal, int tax, int total) {
+        return "{\"vendor\":\""
+                + vendor
+                + "\",\"invoice_number\":\""
+                + number
+                + "\",\"po_number\":\""
+                + po
+                + "\",\"currency\":\"INR\",\"subtotal\":"
+                + subtotal
+                + ",\"tax\":"
+                + tax
+                + ",\"total\":"
+                + total
+                + "}";
     }
 
     private static void send(HttpExchange exchange, String type, String body) throws IOException {

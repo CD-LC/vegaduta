@@ -8,7 +8,9 @@ const api = vi.hoisted(() => ({ listUseCases: vi.fn(), installUseCase: vi.fn(), 
 const router = vi.hoisted(() => ({ push: vi.fn() }));
 vi.mock("../lib/api", () => ({ api }));
 vi.mock("next/navigation", () => ({ useRouter: () => router, usePathname: () => "/use-cases" }));
-vi.mock("../components/AppShell", () => ({ default: ({ children }: { children?: ReactNode }) => <div>{children}</div> }));
+vi.mock("../components/AppShell", () => ({
+  default: ({ children }: { children?: ReactNode }) => <div>{children}</div>,
+}));
 vi.mock("../lib/i18n", () => ({
   useTranslations: () => (key: string) => (en.useCases as Record<string, string>)[key] ?? key,
 }));
@@ -17,18 +19,20 @@ import { pickOption } from "../components/ui/test-select";
 import UseCasesPage from "./page";
 
 beforeEach(() => {
-  api.listUseCases.mockResolvedValue({ useCases: [
-    {
-      id: "incident-triage",
-      title: "DevOps incident triage",
-      summary: "s",
-      disclaimer: "Fictional sample.",
-      samples: [
-        { id: "a", label: "First", input: "log A" },
-        { id: "b", label: "Second", input: "log B" },
-      ],
-    },
-  ] });
+  api.listUseCases.mockResolvedValue({
+    useCases: [
+      {
+        id: "incident-triage",
+        title: "DevOps incident triage",
+        summary: "s",
+        disclaimer: "Fictional sample.",
+        samples: [
+          { id: "a", label: "First", input: "log A" },
+          { id: "b", label: "Second", input: "log B" },
+        ],
+      },
+    ],
+  });
   api.installUseCase.mockResolvedValue({ workflowId: "wf-1", alreadyInstalled: false });
   api.runWorkflow.mockResolvedValue({ id: "run-1" });
 });

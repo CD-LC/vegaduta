@@ -36,14 +36,22 @@ public class UseCaseController {
     public UseCaseList list() {
         return new UseCaseList(
                 catalog.all().stream()
-                        .map(p -> new UseCaseSummary(p.id(), p.title(), p.summary(), p.disclaimer(), p.samples()))
+                        .map(
+                                p ->
+                                        new UseCaseSummary(
+                                                p.id(),
+                                                p.title(),
+                                                p.summary(),
+                                                p.disclaimer(),
+                                                p.samples()))
                         .toList());
     }
 
     @PostMapping("/{id}/install")
     public UseCaseService.Installed install(@PathVariable String id) {
         UseCasePack pack =
-                catalog.find(id).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
+                catalog.find(id)
+                        .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
         return service.install(pack);
     }
 }
