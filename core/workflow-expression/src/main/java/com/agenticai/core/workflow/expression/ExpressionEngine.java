@@ -2,7 +2,6 @@ package com.agenticai.core.workflow.expression;
 
 import com.agenticai.core.workflow.expression.Diagnostic.Severity;
 import com.agenticai.core.workflow.expression.TemplateScanner.Match;
-
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.LinkedHashSet;
