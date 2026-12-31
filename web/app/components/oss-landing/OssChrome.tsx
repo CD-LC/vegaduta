@@ -64,16 +64,17 @@ export function OssHeader() {
   const hosted = commercialUrl();
   return (
     <header className="sticky top-0 z-30 border-b border-border bg-background/85 backdrop-blur">
-      <div className="mx-auto grid max-w-6xl grid-cols-[minmax(0,1fr)_auto] items-center gap-x-2 px-4 md:flex md:h-14 md:justify-between md:gap-4">
+      <div className="mx-auto grid max-w-6xl grid-cols-[minmax(0,1fr)_auto] items-center gap-x-2 px-4 xl:flex xl:h-14 xl:max-w-7xl xl:justify-between xl:gap-4">
         <Link href="/" aria-label="VegaDūta home" className="flex h-14 items-center">
           <Logo size={30} />
         </Link>
-        {/* Below md the links take their own scrolling row: hiding them left phones with no menu at all. */}
+        {/* Below xl the links take their own scrolling row: hiding them left phones with no menu at all, and
+            one row cannot hold them all until the page is this wide. */}
         <nav
           aria-label="Primary"
-          className="order-last col-span-2 flex min-w-0 items-center gap-5 overflow-x-auto whitespace-nowrap py-2 text-sm text-muted-foreground md:order-none md:overflow-visible md:py-0"
+          className="order-last col-span-2 flex min-w-0 items-center gap-5 overflow-x-auto whitespace-nowrap py-2 text-sm text-muted-foreground xl:order-none xl:overflow-visible xl:py-0"
         >
-          <Link href="/login" className="font-medium text-foreground md:hidden">
+          <Link href="/login" className="font-medium text-foreground xl:hidden">
             Sign in
           </Link>
           {navItems().map((n) => (
@@ -94,7 +95,7 @@ export function OssHeader() {
           <ThemePicker />
           <Link
             href="/login"
-            className="hidden rounded-md px-3 py-1.5 text-muted-foreground hover:text-foreground md:inline"
+            className="hidden rounded-md px-3 py-1.5 text-muted-foreground hover:text-foreground xl:inline"
           >
             Sign in
           </Link>

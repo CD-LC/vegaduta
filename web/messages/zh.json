@@ -204,7 +204,7 @@
     "newToVegaduta": "初次使用 VegaDūta？",
     "startFree": "免费开始",
     "tryWithoutAccount": "或免账户试用",
-    "trustLine": "安全登录 · 您的数据保留在您的工作空间和区域内",
+    "trustLine": "安全登录 · 您的数据与其他工作空间隔离",
     "local": {
       "signin": {
         "forgotPassword": "Forgot password?",
@@ -3796,7 +3796,7 @@
     "atlas_mobile_body": "在手机上聊天、处理快速任务、运行工作流和审批，在性能足够的设备上还支持设备端 AI。目前为可直接下载的测试版。",
     "atlas_mobile_where": "Console → Channels → Mobile → download。",
     "atlas_security_title": "默认安全",
-    "atlas_security_body": "Keycloak 登录（OIDC、PKCE）、AES 加密的提供商密钥与渠道密钥、每个工作区独立的数据库 schema，并可按请求完整导出和删除数据。",
+    "atlas_security_body": "Keycloak 登录（OIDC、PKCE）、AES 加密的提供商密钥与渠道密钥、每个工作区独立的数据库 schema，并可按请求导出和删除数据。",
     "atlas_security_where": "每个账户，从第一分钟起。",
     "atlas_touch_title": "触觉——设备",
     "atlas_touch_where": "暂不可用。",
@@ -4000,7 +4000,7 @@
     "security_verified_title": "账户验证",
     "security_verified_body": "访问任何仪表盘前都必须进行邮箱验证。",
     "security_data_title": "您的数据，归您所有",
-    "security_data_body": "应需提供完整数据导出和擦除——您的信息由您掌控。",
+    "security_data_body": "应需提供数据导出和擦除——您的信息由您掌控。",
     "security_transport_title": "加密传输",
     "security_transport_body": "通过 Cloudflare 的全球边缘网络，全程 HTTPS 服务。",
     "closing_badge": "您的专属智能代理 AI",
