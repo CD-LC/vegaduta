@@ -52,6 +52,7 @@ Release notes on GitHub are generated from the section for each version.
   tools visible (`app.tools.search.local-always-on`, env `TOOL_SEARCH_LOCAL_ALWAYS_ON`) and lists at most
   waiting note), so that call no longer competes with the continuation on a single-slot local model.
 ### Added
+- Four ready-to-run use cases with fictional sample data (customer support resolution, lead qualification and outreach draft, invoice processing with approval, DevOps incident triage), installable from the new `/use-cases` page. Drafts and suggestions only: nothing is sent, paid or executed.
 - Local model catalog: Meta's open-weight models are all listed - `muse-glimmer:30b` (Apache-2.0), `llama3.2:1b`, `llama3.2-vision:11b`, `llama3.3:70b`, `llama4:16x17b` and `llama4:128x17b` next to the existing Llama rows. The Ollama model dropdown gains Muse Glimmer, Llama 3.1 8B, Llama 3.3 70B and Llama 4 Scout; the Groq dropdown gains Muse Spark Open (`meta-models/muse-spark-open`, a Groq preview model). Tool-call grades for the new rows are `unverified` until measured.
 
 - **A2A shared-secret signing and replay protection for peers without a signed Agent Card (OWASP ASI07).** Next to the card-key signatures (`X-Vegaduta-A2A-*`), outbound A2A calls also carry `X-A2A-Timestamp`, `X-A2A-Nonce` and `X-A2A-Hop`, and for peers listed in `app.a2a.signed-peers` a detached HMAC-SHA256 `X-A2A-Signature`. Inbound, when those headers are present, the skew window (`app.a2a.replay-window`, 300 s), a per-tenant single-use nonce and `app.a2a.max-hops` are enforced, and `app.a2a.signing-secret` verifies the signature; the headers stay optional unless `app.a2a.require-replay-protection=true` or `app.a2a.require-signature=true`. Refusals use error codes -32090 to -32095. The hop sent is the one the hop registry numbers, so both layers agree.
@@ -66,6 +67,7 @@ Release notes on GitHub are generated from the section for each version.
 - Release signing for the Setup app: the macOS `.dmg` (and a new `.pkg`) can be Developer ID signed, notarized and stapled, and the Windows `.exe` Authenticode-signed, by `release.yml` when the signing secrets are set. With none set the release builds what it built before. See `docs/maintainers/release-signing.md`.
 ### Fixed
 - Platform-admin Billing and Fleet toolbars wrap on phones instead of cutting off their last button.
+- web: removed data claims the code does not support ("stays in your region", "full" export and erasure, in-product news opt-out, AI providers "under contract") and added rights, recipients, transfer, children, breach and grievance sections to the privacy policy.
 - On phones, a page title with no intro line under it (such as /help when signed out) is no longer pushed to the right.
 - The public pages' header no longer overlaps the logo with its links on windows narrower than 1280 px.
 - The public help page shows signed-out visitors the site header and footer instead of the console menu with its "Sign out" button.
@@ -81,6 +83,9 @@ Release notes on GitHub are generated from the section for each version.
 - Helm: `core-jobs`, `core-worker` and the other background shapes wait for the API before they start, so they
   no longer restart once on a fresh install because the control-plane tables do not exist yet. Switch:
   `waitForApi.enabled=false` on a chart.
+
+- An agent placed after a workflow knowledge step was refused as a jailbreak attempt, because the jailbreak filter matched the platform's own untrusted-data markers.
+- Approving a paused workflow step now resumes the run. With a step timeout set, the step ran on a worker thread that never saw the approval and asked again every time.
 - **`/plugins` no longer says the VS Code and JetBrains plugins are not on their marketplaces.** Both are listed; the page and the docs now link to the VS Code Marketplace, Open VSX and the JetBrains Marketplace.
 - **Keycloak no longer crash-loops on a fresh Helm install.** The chart separated the web client's two post-logout redirect URIs with a space; Keycloak expects `##` and refused the realm import (`A post-logout redirect URI is not a valid URI`). A realm that was already imported is not changed by upgrading: fix the client's post-logout URIs in the Keycloak admin console.
 - The help page opens on the main domain instead of redirecting to the app subdomain, so the sitemap entry and canonical link resolve.
