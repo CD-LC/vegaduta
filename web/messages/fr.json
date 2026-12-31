@@ -6781,7 +6781,8 @@
     "noAgentNeeded": "Aucun agent requis",
     "noMatches": "Aucun modèle ne correspond à cette recherche. Essayez un autre terme ou effacez le filtre de catégorie.",
     "searchPlaceholder": "Rechercher des modèles",
-    "stepsCount": "{count} étapes"
+    "stepsCount": "{count} étapes",
+    "useCasesLinkText": "Ou installez un cas d'usage prêt à exécuter avec des données d'exemple."
   },
   "workflowTemplates": {
     "categoryEcommerceRetail": "E-commerce & vente au détail",
@@ -36318,5 +36319,23 @@
     "unpin": "Unpin",
     "pinned": "Pinned",
     "event_UNPINNED": "Unpinned"
+  },
+  "useCases": {
+    "eyebrow": "Cas d'usage",
+    "title": "Cas d'usage prêts à exécuter",
+    "subtitle": "Installez-en un, puis exécutez-le avec des données d'exemple. Rien n'est envoyé, payé ni exécuté : les résultats attendent votre relecture.",
+    "loading": "Chargement des cas d'usage",
+    "install": "Installer",
+    "installing": "Installation",
+    "installed": "Installé dans votre espace de travail.",
+    "openWorkflow": "Ouvrir le workflow",
+    "sampleLabel": "Données d'exemple",
+    "run": "Exécuter avec cet exemple",
+    "running": "Démarrage",
+    "viewRun": "Suivre l'exécution",
+    "approvals": "Ouvrir les approbations",
+    "errLoad": "Impossible de charger les cas d'usage.",
+    "errAction": "Cela n'a pas fonctionné. Réessayez.",
+    "listedAs": "Retour aux modèles de workflow"
   }
 }

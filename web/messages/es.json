@@ -6745,7 +6745,8 @@
     "noAgentNeeded": "No requiere agentes",
     "noMatches": "Ninguna plantilla coincide con la búsqueda. Prueba con otra palabra o borra el filtro de categoría.",
     "searchPlaceholder": "Buscar plantillas",
-    "stepsCount": "{count} pasos"
+    "stepsCount": "{count} pasos",
+    "useCasesLinkText": "O instala un caso de uso listo para ejecutar con datos de ejemplo."
   },
   "workflowTemplates": {
     "categoryEcommerceRetail": "E-commerce y minoristas",
@@ -36186,5 +36187,23 @@
     "unpin": "Unpin",
     "pinned": "Pinned",
     "event_UNPINNED": "Unpinned"
+  },
+  "useCases": {
+    "eyebrow": "Casos de uso",
+    "title": "Casos de uso listos para ejecutar",
+    "subtitle": "Instala uno y ejecútalo con datos de ejemplo. No se envía, paga ni ejecuta nada: los resultados esperan tu revisión.",
+    "loading": "Cargando casos de uso",
+    "install": "Instalar",
+    "installing": "Instalando",
+    "installed": "Instalado en tu espacio de trabajo.",
+    "openWorkflow": "Abrir el flujo de trabajo",
+    "sampleLabel": "Datos de ejemplo",
+    "run": "Ejecutar con este ejemplo",
+    "running": "Iniciando",
+    "viewRun": "Seguir la ejecución",
+    "approvals": "Abrir aprobaciones",
+    "errLoad": "No se pudieron cargar los casos de uso.",
+    "errAction": "No ha funcionado. Inténtalo de nuevo.",
+    "listedAs": "Volver a las plantillas de flujo de trabajo"
   }
 }
