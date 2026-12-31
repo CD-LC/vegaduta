@@ -76,6 +76,7 @@ Release notes on GitHub are generated from the section for each version.
   `waitForApi.enabled=false` on a chart.
 - **`/plugins` no longer says the VS Code and JetBrains plugins are not on their marketplaces.** Both are listed; the page and the docs now link to the VS Code Marketplace, Open VSX and the JetBrains Marketplace.
 - **Keycloak no longer crash-loops on a fresh Helm install.** The chart separated the web client's two post-logout redirect URIs with a space; Keycloak expects `##` and refused the realm import (`A post-logout redirect URI is not a valid URI`). A realm that was already imported is not changed by upgrading: fix the client's post-logout URIs in the Keycloak admin console.
+- The help page opens on the main domain instead of redirecting to the app subdomain, so the sitemap entry and canonical link resolve.
 - web: the sign-up page no longer warns that agents become read-only after 24 hours while free mode is on,
   where nothing is locked.
 - The nightly load gate no longer maps host port 443 into its throwaway kind cluster, so a runner that already uses 443 cannot fail it with `address already in use`.
