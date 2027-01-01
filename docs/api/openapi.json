@@ -129112,6 +129112,10 @@
             "items": {
               "$ref": "#/components/schemas/UseCasePack_Sample"
             }
+          },
+          "installedWorkflowId": {
+            "type": "string",
+            "format": "uuid"
           }
         }
       },

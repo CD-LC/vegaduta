@@ -1,6 +1,9 @@
 package com.agenticai.core.templates.usecase;
 
+import io.swagger.v3.oas.annotations.media.Schema;
 import java.util.List;
+import java.util.Map;
+import java.util.UUID;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -27,13 +30,16 @@ public class UseCaseController {
             String title,
             String summary,
             String disclaimer,
-            List<UseCasePack.Sample> samples) {}
+            List<UseCasePack.Sample> samples,
+            @Schema(nullable = true, description = "Set when the pack is already installed")
+                    UUID installedWorkflowId) {}
 
     /** The shipped packs: a fixed, small set, so it is one object and not a paged list. */
     public record UseCaseList(List<UseCaseSummary> useCases) {}
 
     @GetMapping
     public UseCaseList list() {
+        Map<String, UUID> installed = service.installedWorkflows();
         return new UseCaseList(
                 catalog.all().stream()
                         .map(
@@ -43,7 +49,8 @@ public class UseCaseController {
                                                 p.title(),
                                                 p.summary(),
                                                 p.disclaimer(),
-                                                p.samples()))
+                                                p.samples(),
+                                                installed.get(p.id())))
                         .toList());
     }
 

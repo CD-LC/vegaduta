@@ -10744,6 +10744,7 @@ export interface UseCaseController_UseCaseSummary {
   summary?: string;
   disclaimer?: string;
   samples?: UseCasePack_Sample[];
+  installedWorkflowId?: string;
 }
 
 export interface UseCasePack_Sample {

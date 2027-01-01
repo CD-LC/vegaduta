@@ -32,7 +32,12 @@ export default function UseCasesPage() {
     let live = true;
     api
       .listUseCases()
-      .then((res) => live && setUseCases(res.useCases))
+      .then((res) => {
+        if (!live) return;
+        setUseCases(res.useCases);
+        const installed = res.useCases.flatMap((u) => (u.installedWorkflowId ? [[u.id, u.installedWorkflowId]] : []));
+        setWorkflowIds((w) => ({ ...Object.fromEntries(installed), ...w }));
+      })
       .catch(() => live && setLoadFailed(true));
     return () => {
       live = false;
