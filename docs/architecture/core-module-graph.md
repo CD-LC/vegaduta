@@ -9,7 +9,7 @@ ADR-0011 section 2.1 and is mirrored by the ArchUnit rules in
 `core/app/src/test/java/com/agenticai/core/archrules/ModuleBoundaryRulesTest.java`.
 
 - Reactor modules: **60**
-- Sibling edges (compile/runtime): **518**
+- Sibling edges (compile/runtime): **519**
 - Kernel -> vendor module edges: **0**
 - Vendor -> vendor module edges: **0**
 
@@ -63,7 +63,7 @@ ADR-0011 section 2.1 and is mirrored by the ArchUnit rules in
 | knowledge | kernel (hosts vendor code) | 144 | audit, crypto, json, prompts, security, settings, sharing, storage, tenancy | embeddings / OCR / sidecar clients |
 | mcp | kernel | 94 | crypto, json, secrets, security |  |
 | mcpserver | kernel | 45 | agents, agents-interop, agents-turn, audit, chat, json, knowledge, security, tenancy, workflow |  |
-| omnichannel | kernel (hosts vendor code) | 312 | agents, agents-turn, approval, audit, chat, crypto, devices, eventbus, guardrails, json, **sarvam** (test), security, speech, tenancy | 11 channel types + Twilio sub-packages (closed ChannelType) |
+| omnichannel | kernel (hosts vendor code) | 313 | agents, agents-turn, approval, audit, chat, crypto, devices, eventbus, guardrails, json, **sarvam** (test), security, speech, tenancy | 11 channel types + Twilio sub-packages (closed ChannelType) |
 | omnichannel-social | kernel | 94 | omnichannel |  |
 | payments | vendor | 55 | agents (test), agents-tools (test), agentspi, approval, audit, billing, crypto, eventbus, json, security, tenancy | UPI mandate payments |
 | platform | kernel | 153 | admin, agents, agents-turn, audit, chat, codeintel, crypto, guardrails, json, providers, security, tenancy, workflow |  |
@@ -80,7 +80,7 @@ ADR-0011 section 2.1 and is mirrored by the ArchUnit rules in
 | sharing | kernel | 13 | admin, audit, security |  |
 | speech | kernel | 11 | (none) |  |
 | storage | kernel | 9 | security |  |
-| templates | kernel | 44 | agents, agents-turn, audit, security, tenancy, workflow |  |
+| templates | kernel | 48 | agents, agents-turn, audit, knowledge, security, tenancy, workflow |  |
 | tenancy | kernel | 233 | admin, audit, billing, dbauth, security, storage |  |
 | voice | kernel | 38 | agents, agents-turn, crypto, **elevenlabs** (test), json, providers, **sarvam** (test), security, speech, storage |  |
 | workflow | kernel | 287 | admin, agents, agents-browser, agents-tools, agents-turn, approval, audit, chat, crypto, devices, documentgen, eventbus, **google** (test), guardrails, json, knowledge, omnichannel, providers, quality, security, sharing, tenancy, voice, workflow-expression |  |
@@ -620,6 +620,7 @@ graph LR
   templates --> agents
   templates --> agents_turn
   templates --> audit
+  templates --> knowledge
   templates --> security
   templates --> tenancy
   templates --> workflow
