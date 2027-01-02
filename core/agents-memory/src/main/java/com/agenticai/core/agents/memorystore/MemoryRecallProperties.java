@@ -21,17 +21,17 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
 public class MemoryRecallProperties {
 
     /** Shipped floor, see the field. */
-    public static final double DEFAULT_MIN_SIMILARITY = 0.20;
+    public static final double DEFAULT_MIN_SIMILARITY = 0.10;
 
     /** Shipped cap, see the field. */
     public static final int DEFAULT_MAX_ITEMS = 3;
 
     /**
      * Cosine similarity between the user's message and a recalled line below which the line is not
-     * injected (0 = no floor). 0.20 is where the eval's reader starts to find a line usable; on the
-     * eval data it keeps 88% of the lines that the probe needs and drops 92% of the unrelated ones
-     * (docs/architecture/phase1/04-measurement-scorecard.md, Addendum F). Sentence-embedding models
-     * score related text well above it, so it is a floor against noise, not a ranking knob.
+     * injected (0 = no floor). On the eval data 0.10 keeps 92% of the needed lines and half of what
+     * it injects is relevant; 0.20 dropped recall below the G2 gate
+     * (docs/architecture/phase1/04-measurement-scorecard.md, Addendum F). It is a floor against
+     * noise, not a ranking knob, and similarity scales differ between embedding models.
      */
     private double minSimilarity = DEFAULT_MIN_SIMILARITY;
 

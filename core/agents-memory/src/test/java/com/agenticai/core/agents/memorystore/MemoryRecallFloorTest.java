@@ -95,10 +95,10 @@ class MemoryRecallFloorTest {
     @Test
     void shippedDefaultsAreTheDocumentedOnesAndOffMeansOff() {
         MemoryRecallProperties defaults = new MemoryRecallProperties();
-        assertThat(defaults.getMinSimilarity()).isEqualTo(0.20);
+        assertThat(defaults.getMinSimilarity()).isEqualTo(0.10);
         assertThat(defaults.getMaxItems()).isEqualTo(3);
-        assertThat(defaults.passes(0.19)).isFalse();
-        assertThat(defaults.passes(0.20)).isTrue();
+        assertThat(defaults.passes(0.09)).isFalse();
+        assertThat(defaults.passes(0.10)).isTrue();
 
         MemoryRecallProperties off = MemoryRecallProperties.off();
         assertThat(off.passes(0.0)).isTrue();
