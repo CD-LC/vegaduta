@@ -20,7 +20,8 @@ public class UseCaseCatalog {
                     "support-resolution",
                     "lead-qualification",
                     "invoice-approval",
-                    "incident-triage");
+                    "incident-triage",
+                    "admissions-helpdesk");
 
     private final Map<String, UseCasePack> packs = new LinkedHashMap<>();
 

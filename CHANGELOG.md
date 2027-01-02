@@ -52,6 +52,7 @@ Release notes on GitHub are generated from the section for each version.
   tools visible (`app.tools.search.local-always-on`, env `TOOL_SEARCH_LOCAL_ALWAYS_ON`) and lists at most
   waiting note), so that call no longer competes with the continuation on a single-slot local model.
 ### Added
+- Use cases: an `admissions-helpdesk` pack that answers applicants from an invented college prospectus in Kannada or English with numbered sources, and holds anything else for a person's approval. `node tests/eval/admissions.mjs` evaluates it (correctness, grounding, language, approval gating, latency); the eval harness gains `script` and `cites` checks.
 - Four ready-to-run use cases with fictional sample data (customer support resolution, lead qualification and outreach draft, invoice processing with approval, DevOps incident triage), installable from the new `/use-cases` page. Drafts and suggestions only: nothing is sent, paid or executed.
 - Local model catalog: Meta's open-weight models are all listed - `muse-glimmer:30b` (Apache-2.0), `llama3.2:1b`, `llama3.2-vision:11b`, `llama3.3:70b`, `llama4:16x17b` and `llama4:128x17b` next to the existing Llama rows. The Ollama model dropdown gains Muse Glimmer, Llama 3.1 8B, Llama 3.3 70B and Llama 4 Scout; the Groq dropdown gains Muse Spark Open (`meta-models/muse-spark-open`, a Groq preview model). Tool-call grades for the new rows are `unverified` until measured.
 

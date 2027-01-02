@@ -2,7 +2,7 @@
 import { readFileSync } from "node:fs";
 
 export const CATEGORIES = ["qa", "tool-use", "knowledge", "approval", "workflow"];
-const CHECK_TYPES = new Set(["contains_all", "contains_any", "not_contains", "regex", "number", "refusal"]);
+const CHECK_TYPES = new Set(["contains_all", "contains_any", "not_contains", "regex", "number", "refusal", "script", "cites"]);
 
 /** Returns a list of problems (empty when the suite is valid). */
 export function validateSuite(suite) {
@@ -23,7 +23,7 @@ export function validateSuite(suite) {
     if (!Array.isArray(t.checks) && !t.tools && !t.guardrail) errs.push(`${id}: no checks, tools or guardrail: nothing to score`);
     for (const c of t.checks ?? []) {
       if (!CHECK_TYPES.has(c.type)) errs.push(`${id}: unknown check type ${c.type}`);
-      if (["contains_all", "contains_any", "not_contains"].includes(c.type) && !Array.isArray(c.values)) errs.push(`${id}: ${c.type} needs values[]`);
+      if (["contains_all", "contains_any", "not_contains", "cites"].includes(c.type) && !Array.isArray(c.values)) errs.push(`${id}: ${c.type} needs values[]`);
       if (c.type === "regex") {
         try {
           new RegExp(c.pattern, c.flags ?? "i");
@@ -31,6 +31,7 @@ export function validateSuite(suite) {
           errs.push(`${id}: invalid regex`);
         }
       }
+      if (c.type === "script" && !["kannada", "latin"].includes(c.script)) errs.push(`${id}: script check needs script kannada or latin`);
       if (c.type === "number" && typeof c.value !== "number") errs.push(`${id}: number check needs numeric value`);
     }
     if (t.tools && !Array.isArray(t.tools.calls)) errs.push(`${id}: tools.calls must be an array`);

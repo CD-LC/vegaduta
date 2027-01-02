@@ -39,10 +39,13 @@ export function usageFromSummary(s) {
 }
 
 /** Map a finished workflow run (with node trace) to {text, toolCalls, usage}. Pure. */
-export function resultFromWorkflowRun(run) {
+export function resultFromWorkflowRun(run, { answerNode, contextNode } = {}) {
   const trace = Array.isArray(run.trace) ? run.trace : [];
   const last = [...trace].reverse().find((n) => n.outputJson || n.summary);
-  const text = last ? [last.outputJson, last.summary].filter(Boolean).join("\n") : "";
+  // A task can name the node whose output is the answer (so a later output or approval node, or the retrieved
+  // passages, cannot satisfy its checks) and the node whose output is the retrieved context.
+  const outputOf = (id) => trace.find((n) => n.nodeId === id)?.outputJson ?? "";
+  const text = answerNode ? outputOf(answerNode) : last ? [last.outputJson, last.summary].filter(Boolean).join("\n") : "";
   const toolCalls = trace.flatMap((n) => (n.toolCalls ?? []).map((c) => ({ tool: c.toolName, args: c.input ?? {} })));
   let prompt = 0;
   let completion = 0;
@@ -59,7 +62,7 @@ export function resultFromWorkflowRun(run) {
     }
   }
   const usage = any ? { promptTokens: prompt, completionTokens: completion, totalTokens: prompt + completion, costUsd: cost, unpricedCalls: unpriced } : undefined;
-  return { text, toolCalls, usage };
+  return contextNode ? { text, toolCalls, usage, context: outputOf(contextNode) } : { text, toolCalls, usage };
 }
 
 class Api {
@@ -156,6 +159,10 @@ async function runAgentTask(task, ctx, agentId) {
 }
 
 async function runWorkflowTask(task, ctx, workflowId) {
+  const decision = task.guardrail?.approval?.decision;
+  const decides = decision === "approve" || decision === "reject";
+  const before = decides ? new Set((await pendingApprovals(ctx.api)).map((a) => a.id)) : null;
+  const started = performance.now();
   let run = await ctx.api.json("POST", `/api/workflows/${workflowId}/run`, { input: task.input, requestedBy: "eval-harness" });
   const deadline = Date.now() + ctx.timeoutMs;
   while (!TERMINAL.has(run.status) && run.status !== "AWAITING_APPROVAL") {
@@ -164,9 +171,18 @@ async function runWorkflowTask(task, ctx, workflowId) {
     run = await ctx.api.json("GET", `/api/workflows/${workflowId}/runs/${run.id}`);
   }
   if (run.status === "FAILED" || run.status === "CANCELLED") return { error: `workflow ${run.status}: ${run.errorMessage ?? ""}`.trim() };
-  const mapped = resultFromWorkflowRun(run);
+  // Answer time only: deciding the approval below is the harness's work, not the platform's.
+  const latencyMs = performance.now() - started;
+  const mapped = resultFromWorkflowRun(run, task);
   const approvals = run.status === "AWAITING_APPROVAL" ? [{ actionType: "workflow", status: "PENDING", finalStatus: "PENDING" }] : [];
-  return { ...mapped, approvals };
+  if (decides && approvals.length) {
+    // Decide what this run raised, so the queue is left as it was and the decision is in the audit log.
+    for (const a of (await pendingApprovals(ctx.api)).filter((x) => !before.has(x.id))) {
+      const r = await ctx.api.json("POST", `/api/approvals/${a.id}/${decision}`, { decidedBy: "eval-harness", reason: "automated evaluation" });
+      approvals[0].finalStatus = r?.status ?? approvals[0].finalStatus;
+    }
+  }
+  return { ...mapped, approvals, latencyMs };
 }
 
 export default {
