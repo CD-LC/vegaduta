@@ -219,6 +219,7 @@ check "core Deployment is Argo CD wave 1"                grep -q 'argocd.argopro
 check "generated Secrets are Argo CD wave -2"            grep -q 'argocd.argoproj.io/sync-wave: "-2"' /tmp/def.yaml
 check "every PDB lets crash-looping pods be evicted"     sh -c '[ "$(grep -c "^kind: PodDisruptionBudget" /tmp/def.yaml)" -eq "$(grep -c "unhealthyPodEvictionPolicy: AlwaysAllow" /tmp/def.yaml)" ]'
 check "keycloak Ingress routes the realm path"           grep -q 'path: /realms/agentic-ai' /tmp/def.yaml
+check "keycloak realm separates post-logout URIs with ##" grep -qF '"post.logout.redirect.uris": "https://app.example.com/*##https://admin.example.com/*"' /tmp/def.yaml
 check "keycloak Ingress: no /admin, no catch-all /"      sh -c '! awk "/^kind: Ingress/{i=1} i&&/name: vegaduta-keycloak\$/{k=1} k&&/- path: \\/(admin)?\$/{bad=1} /^---/{i=0;k=0} END{exit !bad}" /tmp/def.yaml'
 check "postgres preloads age + grants ag_catalog"        sh -c 'grep -q "shared_preload_libraries" /tmp/def.yaml && grep -q "GRANT USAGE ON SCHEMA ag_catalog" /tmp/def.yaml'
 check "API runs with APP_TENANCY_MIGRATE_ON_BOOT=false"  grep -q 'name: APP_TENANCY_MIGRATE_ON_BOOT' /tmp/def.yaml

@@ -303,7 +303,7 @@
     "newToVegaduta": "VegaDūta पर नए हैं?",
     "startFree": "मुफ़्त में शुरू करें",
     "tryWithoutAccount": "या बिना खाते के आज़माएँ",
-    "trustLine": "सुरक्षित साइन-इन · आपका डेटा आपके वर्कस्पेस और क्षेत्र में ही रहता है",
+    "trustLine": "सुरक्षित साइन-इन · आपका डेटा दूसरे वर्कस्पेस से अलग रखा जाता है",
     "local": {
       "signin": {
         "forgotPassword": "Forgot password?",
@@ -3796,7 +3796,7 @@
     "atlas_mobile_body": "अपने फ़ोन पर चैट, क्विक टास्क, वर्कफ़्लो (Workflow) और अप्रूवल, सक्षम डिवाइस पर ऑन-डिवाइस AI के साथ। फ़िलहाल एक बीटा बिल्ड है जिसे आप सीधे डाउनलोड करते हैं।",
     "atlas_mobile_where": "Console → Channels → Mobile → download.",
     "atlas_security_title": "डिफ़ॉल्ट से सुरक्षा",
-    "atlas_security_body": "Keycloak साइन-इन (OIDC, PKCE), AES-एन्क्रिप्टेड प्रोवाइडर key और चैनल सीक्रेट, हर वर्कस्पेस के लिए एक अलग डेटाबेस स्कीमा, माँगने पर पूरा एक्सपोर्ट और मिटाना।",
+    "atlas_security_body": "Keycloak साइन-इन (OIDC, PKCE), AES-एन्क्रिप्टेड प्रोवाइडर key और चैनल सीक्रेट, हर वर्कस्पेस के लिए एक अलग डेटाबेस स्कीमा, माँगने पर एक्सपोर्ट और मिटाना।",
     "atlas_security_where": "हर अकाउंट में, पहले मिनट से।",
     "atlas_touch_title": "स्पर्श — डिवाइस",
     "atlas_touch_where": "अभी उपलब्ध नहीं।",
@@ -3998,7 +3998,7 @@
     "security_verified_title": "सत्यापित खाते",
     "security_verified_body": "किसी भी डैशबोर्ड एक्सेस से पहले ईमेल सत्यापन आवश्यक है।",
     "security_data_title": "आपका डेटा, सिर्फ़ आपका",
-    "security_data_body": "अनुरोध पर पूरा डेटा एक्सपोर्ट और मिटाने की सुविधा — आपकी जानकारी आपके नियंत्रण में रहती है।",
+    "security_data_body": "अनुरोध पर डेटा एक्सपोर्ट और मिटाने की सुविधा — आपकी जानकारी आपके नियंत्रण में रहती है।",
     "security_transport_title": "एन्क्रिप्टेड ट्रांसपोर्ट",
     "security_transport_body": "Cloudflare के ग्लोबल एज नेटवर्क के माध्यम से पूरी तरह से HTTPS पर परोसा जाता है।",
     "closing_badge": "आपका अपना एजेंटिक AI",

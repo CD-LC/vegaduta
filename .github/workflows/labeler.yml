@@ -1,12 +1,13 @@
 name: Labeler
 
 # Labels pull requests by the paths they touch (.github/labeler.yml).
-# pull_request_target so fork PRs can be labeled too. This workflow never
-# checks out or runs code from the pull request, which is what keeps
-# pull_request_target safe here; do not add a checkout of the PR head.
+# Runs on pull_request. GitHub blocks pull_request_target by default in public repositories (enforced since
+# 2026-12-02), and the blocked runs ended in startup_failure. A fork's pull_request token cannot write labels, so
+# fork PRs are skipped; maintainers label those by hand. Dependabot PRs are labeled: its token honours the
+# permissions block below.
 
 on:
-  pull_request_target:
+  pull_request:
     types: [opened, synchronize, reopened]
   workflow_dispatch:
 
@@ -20,10 +21,11 @@ concurrency:
 jobs:
   label:
     name: Label
+    if: github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
-      contents: read # read .github/labeler.yml from the base branch
+      contents: read # read .github/labeler.yml
       pull-requests: write # add labels to the pull request
     steps:
       - uses: actions/labeler@bf12e9b00b37c5c0ca2b87b79b2daf7891dbda13 # v7.0.0

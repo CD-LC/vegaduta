@@ -146,7 +146,12 @@ function iconForPath(pathname: string | null): LucideIcon | null {
   let bestLen = -1;
   for (const [pattern, icon] of ROUTE_ICONS) {
     const rx = new RegExp(
-      "^" + pattern.split("*").map((s) => s.replace(/[.+?^${}()|[\]\\]/g, "\\$&")).join("[^/]+") + "(/|$)"
+      "^" +
+        pattern
+          .split("*")
+          .map((s) => s.replace(/[.+?^${}()|[\]\\]/g, "\\$&"))
+          .join("[^/]+") +
+        "(/|$)"
     );
     if (rx.test(path) && pattern.length > bestLen) {
       best = icon;
@@ -199,7 +204,8 @@ export default function PageHeader({
         className
       )}
     >
-      <div className="space-y-1.5">
+      {/* self-stretch: .ax-page-header sets items-end, which pushes a short title to the right while stacked. */}
+      <div className="space-y-1.5 self-stretch sm:self-auto">
         {eyebrow && (
           <div className="flex items-center gap-2 font-mono text-xs font-semibold uppercase tracking-[0.16em] text-primary">
             {/* Gradient keyline dash (aurora depth layer, 2026-08-12) -

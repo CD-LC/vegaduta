@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { isServedHref } from "../lib/siteMode";
 import { ENTITY_FACTS } from "../lib/platform-facts";
 
 export const metadata = {
@@ -92,10 +93,14 @@ export default function TermsPage() {
             Privacy Policy
           </Link>
           <span className="mx-2 text-muted-foreground">·</span>
-          <Link href="/refund-policy" className="text-primary hover:underline">
-            Refund &amp; Cancellation
-          </Link>
-          <span className="mx-2 text-muted-foreground">·</span>
+          {isServedHref("/refund-policy") && (
+            <>
+              <Link href="/refund-policy" className="text-primary hover:underline">
+                Refund &amp; Cancellation
+              </Link>
+              <span className="mx-2 text-muted-foreground">·</span>
+            </>
+          )}
           <Link href="/contact" className="text-primary hover:underline">
             Contact
           </Link>

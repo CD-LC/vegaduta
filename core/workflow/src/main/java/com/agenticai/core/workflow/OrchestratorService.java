@@ -514,8 +514,13 @@ public class OrchestratorService {
                                 resume.put("subject", context.getSubject());
                             });
         }
+        // "requireHuman" opts one node out of policy auto-approval: it always waits for a person.
         ApprovalEvaluation evaluation =
-                approvalGateService.evaluate(actionType, summary, payload.toString(), requestedBy);
+                Boolean.TRUE.equals(node.config().get("requireHuman"))
+                        ? approvalGateService.requireHuman(
+                                actionType, summary, payload.toString(), requestedBy)
+                        : approvalGateService.evaluate(
+                                actionType, summary, payload.toString(), requestedBy);
         // Notifications (Tier-3): the moment a run actually HALTS for a
         // human is the moment someone must be told - "pending approvals
         // require polling the console" was the audit gap this closes.

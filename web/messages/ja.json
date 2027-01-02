@@ -204,7 +204,7 @@
     "newToVegaduta": "VegaDūtaを初めてご利用ですか？",
     "startFree": "無料で始める",
     "tryWithoutAccount": "またはアカウントなしで試す",
-    "trustLine": "安全なサインイン・あなたのデータはワークスペースとリージョン内に保持されます",
+    "trustLine": "安全なサインイン・あなたのデータは他のワークスペースから隔離されます",
     "local": {
       "signin": {
         "forgotPassword": "Forgot password?",
@@ -3820,7 +3820,7 @@
     "security_verified_title": "検証済みアカウント",
     "security_verified_body": "ダッシュボードへのアクセスには、メールアドレスの認証が必要です。",
     "security_data_title": "あなたのデータは、あなたのものです。",
-    "security_data_body": "ご要望に応じて全データの書き出しと消去が可能。情報管理の主導権はあなたにあります。",
+    "security_data_body": "ご要望に応じてデータの書き出しと消去が可能。情報管理の主導権はあなたにあります。",
     "security_transport_title": "暗号化された通信",
     "security_transport_body": "Cloudflareのグローバルエッジネットワークを介し、すべてHTTPSで提供されます。",
     "closing_badge": "あなただけのAIエージェント",

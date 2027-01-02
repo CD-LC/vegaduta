@@ -38,6 +38,7 @@ import { Button } from "../components/ui/button";
 import { EmptyState } from "../components/ax/page-kit";
 import LlmSpendSection from "../components/billing/LlmSpendSection";
 import { isBillingEnabled } from "../lib/billing-flag";
+import { isServedHref } from "../lib/siteMode";
 import { isPersonalEdition } from "../lib/edition";
 import { hiddenOnPersonalInstall } from "../lib/personalInstall";
 import SpendCapCard from "../components/SpendCapCard";
@@ -399,7 +400,7 @@ export default function UsagePage() {
                   {quota.usesPlatformPool ? (noLimit ? t("poolNoLimitNote") : t("poolActiveNote")) : t("byokBody")}
                 </p>
               </div>
-              {billingOn && (
+              {billingOn && isServedHref("/features") && (
                 <Link
                   href="/features"
                   className="inline-flex shrink-0 items-center gap-1.5 text-sm font-medium text-primary hover:underline"

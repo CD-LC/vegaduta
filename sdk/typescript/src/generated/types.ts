@@ -10734,6 +10734,29 @@ export interface UpdatePhoneNumberRequest {
   phoneNumber: string;
 }
 
+export interface UseCaseController_UseCaseList {
+  useCases?: UseCaseController_UseCaseSummary[];
+}
+
+export interface UseCaseController_UseCaseSummary {
+  id?: string;
+  title?: string;
+  summary?: string;
+  disclaimer?: string;
+  samples?: UseCasePack_Sample[];
+}
+
+export interface UseCasePack_Sample {
+  id?: string;
+  label?: string;
+  input?: string;
+}
+
+export interface UseCaseService_Installed {
+  workflowId?: string;
+  alreadyInstalled?: boolean;
+}
+
 export interface UserMemoryController_BlockView {
   label?: string;
   content?: string;

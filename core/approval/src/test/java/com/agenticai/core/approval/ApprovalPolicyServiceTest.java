@@ -50,6 +50,17 @@ class ApprovalPolicyServiceTest {
     }
 
     @Test
+    void workflowApprovalStepWaitsForAPersonUnlessTheWorkspaceLoosensIt() {
+        when(repository.findByActionType("workflow.node.approval")).thenReturn(Optional.empty());
+        assertTrue(service.requiresApproval("workflow.node.approval"));
+
+        when(repository.findByActionType("workflow.node.approval"))
+                .thenReturn(
+                        Optional.of(new ApprovalPolicyOverride("workflow.node.approval", false)));
+        assertFalse(service.requiresApproval("workflow.node.approval"));
+    }
+
+    @Test
     void nonSensitiveActionDefaultsToNoApproval() {
         when(repository.findByActionType("agent.config.read")).thenReturn(Optional.empty());
         assertFalse(service.requiresApproval("agent.config.read"));
