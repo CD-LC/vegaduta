@@ -24,7 +24,7 @@ class LimitsAndErrorsTest {
         assertEquals(2_000, d.maxSourceLength());
         assertEquals(500, d.maxNodes());
         assertEquals(20_000, d.maxSteps());
-        assertEquals(50_000_000L, d.maxWallNanos());
+        assertEquals(250_000_000L, d.maxWallNanos());
         assertEquals(256 * 1024, d.maxResultChars());
         assertEquals(200, d.maxRegexLength());
         assertEquals(false, d.strict());
@@ -79,7 +79,7 @@ class LimitsAndErrorsTest {
         AtomicLong now = new AtomicLong();
         Limits l =
                 Limits.defaults()
-                        .withNanoTime(() -> now.addAndGet(20_000_000L)); // every read costs 20 ms
+                        .withNanoTime(() -> now.addAndGet(100_000_000L)); // every read costs 100 ms
         ExpressionException e = fail(l, "1+2+3+4");
         assertTrue(
                 e.getMessage().toLowerCase().contains("long")
@@ -96,10 +96,12 @@ class LimitsAndErrorsTest {
         fail(l, "'x'.padStart(1000)");
         fail(
                 l,
-                "join(map([1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22], x => 'abcdefgh'), ',')");
+                "join(map([1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22], x =>"
+                        + " 'abcdefgh'), ',')");
         fail(
                 l,
-                "toJson(map([1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30], x => 'abcdefgh'))");
+                "toJson(map([1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30],"
+                        + " x => 'abcdefgh'))");
         assertEquals(
                 100,
                 ((String) new ExpressionEngine(l).evaluate("'x'.padStart(100, 'x')", ctx))
@@ -128,7 +130,8 @@ class LimitsAndErrorsTest {
                 ExpressionException.class,
                 () ->
                         e.evaluate(
-                                "replace(padStart('', 200000, 'a'), 'a', padStart('', 200000, 'b'))",
+                                "replace(padStart('', 200000, 'a'), 'a', padStart('', 200000,"
+                                        + " 'b'))",
                                 ctx));
         assertThrows(
                 ExpressionException.class,

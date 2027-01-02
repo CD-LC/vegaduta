@@ -17,7 +17,7 @@ class ExpressionSafetyTest {
 
     @BeforeAll
     static void warmUp() {
-        // Class loading (Jackson, parser) on a cold JVM can exceed the 50 ms evaluation budget on
+        // Class loading (Jackson, parser) on a cold JVM can exceed a short evaluation budget on
         // its own;
         // spend it here, tolerating the budget error, so the tests measure steady-state behaviour.
         var engine = new ExpressionEngine();
@@ -162,7 +162,8 @@ class ExpressionSafetyTest {
     @Test
     void chunkedCaseMappingMatchesTheJdkOnOrdinaryText() {
         String text =
-                ("Stra\u00DFe \u039F\u0394\u03A5\u03A3\u03A3\u0395\u03A5\u03A3 hello World \u0130stanbul ")
+                ("Stra\u00DFe \u039F\u0394\u03A5\u03A3\u03A3\u0395\u03A5\u03A3 hello World"
+                                + " \u0130stanbul ")
                         .repeat(120);
         var ctx = BasicEvalContext.ofInput(text);
         assertEquals(

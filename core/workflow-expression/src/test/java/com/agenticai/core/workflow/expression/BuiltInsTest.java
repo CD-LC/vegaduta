@@ -19,7 +19,7 @@ class BuiltInsTest {
 
     private static final Clock FIXED =
             Clock.fixed(Instant.parse("2026-09-30T10:15:30Z"), ZoneOffset.UTC);
-    // Generous wall time: these tests check semantics, not the 50 ms budget (LimitsAndErrorsTest
+    // Generous wall time: these tests check semantics, not the default budget (LimitsAndErrorsTest
     // covers that).
     private final ExpressionEngine engine =
             new ExpressionEngine(Limits.defaults().withMaxWallNanos(10_000_000_000L));

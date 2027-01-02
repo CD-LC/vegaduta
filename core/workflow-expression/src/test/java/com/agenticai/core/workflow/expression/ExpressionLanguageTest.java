@@ -18,7 +18,7 @@ class ExpressionLanguageTest {
     private static final String JSON =
             "{\"price\":10,\"qty\":3,\"name\":\"Ada\",\"flag\":true,\"nothing\":null,"
                     + "\"items\":[{\"p\":1.5,\"n\":\"a\"},{\"p\":2,\"n\":\"b\"}],\"nested\":{\"deep\":{\"v\":7}},\"d\":1.0}";
-    // Generous wall time: these tests check semantics, not the 50 ms budget (LimitsAndErrorsTest
+    // Generous wall time: these tests check semantics, not the default budget (LimitsAndErrorsTest
     // covers that).
     private final ExpressionEngine engine =
             new ExpressionEngine(Limits.defaults().withMaxWallNanos(10_000_000_000L));
