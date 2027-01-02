@@ -500,10 +500,8 @@ export const AUTHOR_NAV_SECTIONS: NavSection[] = [
         adminOnly: false,
       },
       // "How does our infrastructure use your data" transparency page - one
-      // card per underlying system (Postgres/MinIO/Redis/Langfuse/Kafka/
-      // Temporal/Keycloak), each system's isolation fact called out
-      // explicitly. Visible to every tenant member, not admin-gated - the
-      // whole point is a plain, trust-building answer any user can read.
+      // card per underlying system. GET /api/tenant/data-usage requires
+      // MANAGE_DATA_GOVERNANCE, so only offer it to people who hold that.
       {
         href: "/data-usage",
         labelKey: "railData",
@@ -513,6 +511,7 @@ export const AUTHOR_NAV_SECTIONS: NavSection[] = [
         badgeVariant: null,
         adminHidden: false,
         adminOnly: false,
+        perm: "MANAGE_DATA_GOVERNANCE",
       },
       // /add-ons - optional extras of a single-box install (web search, documents, the Assistant's
       // browser, local model packs). Personal and lite only: PERSONAL_ONLY_ROUTES in
