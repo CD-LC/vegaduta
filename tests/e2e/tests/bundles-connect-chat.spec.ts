@@ -93,7 +93,9 @@ test.describe("Agent files, Connect and chat", () => {
 
     await test.step("the imported agent answers a message", async () => {
       await page.goto(`/playground?agent=${encodeURIComponent(agentId)}`);
-      const message = `ping ${Date.now()}`;
+      // Letters only: a timestamp reads as a phone number, and core redacts it before the model sees it.
+      const nonce = Array.from({ length: 8 }, () => String.fromCharCode(97 + Math.floor(Math.random() * 26))).join("");
+      const message = `ping ${nonce}`;
       const box = page.getByPlaceholder("Ask something…");
       await expect(box).toBeVisible({ timeout: 20_000 });
       await box.fill(message);

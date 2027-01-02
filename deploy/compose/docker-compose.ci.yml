@@ -14,6 +14,14 @@ services:
           memory: 768M
 
   core:
+    environment:
+      # Register mock-provider as the hosted LLM pool at startup, so a freshly signed-up tenant can
+      # chat with no real API key (the row core writes is encrypted with APP_ENCRYPTION_KEY).
+      APP_LOCAL_LLM_BOOTSTRAP_ENABLED: "true"
+      APP_LOCAL_LLM_BOOTSTRAP_BASE_URL: http://mock-provider:9101
+      APP_LOCAL_LLM_BOOTSTRAP_MODEL: mock-gpt
+      APP_LOCAL_LLM_BOOTSTRAP_LABEL: CI mock provider
+      APP_SECURITY_OUTBOUND_ALLOWED_PRIVATE_HOSTS: mock-provider:9101
     deploy:
       resources:
         limits:
