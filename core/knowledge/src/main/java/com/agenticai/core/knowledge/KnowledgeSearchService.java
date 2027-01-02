@@ -7,6 +7,7 @@ import com.agenticai.core.knowledge.rag.QueryRewriter;
 import com.agenticai.core.knowledge.rag.RagRetrievalConfig;
 import com.agenticai.core.knowledge.rag.RankFusion;
 import com.agenticai.core.knowledge.rag.RetrievalOptions;
+import com.agenticai.core.security.logging.LogSafe;
 import com.agenticai.core.settings.SettingContext;
 import com.agenticai.core.settings.SettingsResolver;
 import java.util.ArrayList;
@@ -466,7 +467,7 @@ public class KnowledgeSearchService {
         log.debug(
                 "Knowledge search: query='{}' topK={} collectionIds={} excludeImageSourced={}"
                         + " vectorHits={} keywordHits={} fused={} reranked={} -> {} results",
-                query,
+                LogSafe.clean(query),
                 topK,
                 collectionIds,
                 excludeImageSourced,
@@ -596,7 +597,7 @@ public class KnowledgeSearchService {
         log.debug(
                 "Knowledge search (enhanced): query='{}' topK={} lists={} (expansion {}) fused={}"
                         + " mmr={} parentExpand={} -> {} results",
-                query,
+                LogSafe.clean(query),
                 topK,
                 lists.size(),
                 expansionLists,

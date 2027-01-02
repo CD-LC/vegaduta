@@ -6,6 +6,7 @@ import com.agenticai.core.omnichannel.trigger.WorkflowTriggerChannel;
 import com.agenticai.core.omnichannel.trigger.WorkflowTriggerNodeService;
 import com.agenticai.core.omnichannel.trigger.WorkflowTriggerPort;
 import com.agenticai.core.security.TenantContext;
+import com.agenticai.core.security.logging.LogSafe;
 import com.agenticai.core.speech.SpeechTextNormalizer;
 import com.agenticai.core.tenancy.ExternalAccountProvider;
 import com.agenticai.core.tenancy.TenantResolutionService;
@@ -198,8 +199,8 @@ public class TwilioVoiceWebhookController {
                             + URLEncoder.encode(ticket, StandardCharsets.UTF_8);
             log.info(
                     "Inbound voice call {} - handing off to Conversation Relay at {}",
-                    formParams.get("CallSid"),
-                    wssUrl);
+                    LogSafe.clean(formParams.get("CallSid")),
+                    LogSafe.clean(wssUrl));
             return ResponseEntity.ok()
                     .contentType(MediaType.APPLICATION_XML)
                     .body(

@@ -2,6 +2,7 @@ package com.agenticai.core.agents.a2a;
 
 import com.agenticai.core.security.edition.ConditionalOnEditionFeature;
 import com.agenticai.core.security.edition.EditionFeature;
+import com.agenticai.core.security.logging.LogSafe;
 import java.net.URI;
 import java.security.PublicKey;
 import java.time.Clock;
@@ -79,7 +80,9 @@ public class A2aCardPeerKeyResolver implements A2aPeerKeyResolver {
         A2aCardVerifier.KeyResolution resolution = verifier.resolveSigningKey(cardUrl);
         if (!resolution.result().verified() || resolution.key() == null) {
             log.debug(
-                    "A2A peer key lookup failed for {}: {}", cardUrl, resolution.result().detail());
+                    "A2A peer key lookup failed for {}: {}",
+                    LogSafe.clean(cardUrl),
+                    LogSafe.clean(resolution.result().detail()));
             store(cardUrl, new Entry("", null, now, now + FAILURE_TTL.toMillis()));
             return Optional.empty();
         }
