@@ -1,6 +1,6 @@
 "use client";
 
-import type { ComponentProps } from "react";
+import { Children, type ComponentProps } from "react";
 import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "../../lib/utils";
 
@@ -15,8 +15,7 @@ const alertVariants = cva(
     variants: {
       variant: {
         default: "border-border bg-card text-card-foreground [&>svg]:text-foreground",
-        destructive:
-          "border-destructive/30 bg-destructive/10 text-destructive [&>svg]:text-destructive",
+        destructive: "border-destructive/30 bg-destructive/10 text-destructive [&>svg]:text-destructive",
         // 2026-07-29 design-system contract (docs/DESIGN-SYSTEM-CONTRACT-2026-07-29.md
         // §3): re-based on --state-success/--state-warning/--state-error
         // instead of the older --success-*/--warning-* triplet, so this alert
@@ -46,16 +45,23 @@ const alertVariants = cva(
         // stays on the existing --info-* triplet (globals.css) rather than
         // --state-* - already a real, contrast-verified token, just not
         // previously exposed as an Alert variant.
-        info:
-          "border-[var(--info-border)] bg-[var(--info-bg)] text-[var(--info-text)] [&>svg]:text-[var(--info-text)]",
+        info: "border-[var(--info-border)] bg-[var(--info-bg)] text-[var(--info-text)] [&>svg]:text-[var(--info-text)]",
       },
     },
     defaultVariants: { variant: "default" },
   }
 );
 
-function Alert({ className, variant, ...props }: ComponentProps<"div"> & VariantProps<typeof alertVariants>) {
-  return <div data-slot="alert" role="alert" className={cn(alertVariants({ variant }), className)} {...props} />;
+function Alert({ className, variant, children, ...props }: ComponentProps<"div"> & VariantProps<typeof alertVariants>) {
+  // Without an icon the first grid column is 0 wide, and bare text cannot be
+  // placed by a CSS selector: it wrapped one word per line in that column.
+  const first = Children.toArray(children)[0];
+  const startsWithText = typeof first === "string" || typeof first === "number";
+  return (
+    <div data-slot="alert" role="alert" className={cn(alertVariants({ variant }), className)} {...props}>
+      {startsWithText ? <div className="col-start-2">{children}</div> : children}
+    </div>
+  );
 }
 
 function AlertTitle({ className, ...props }: ComponentProps<"div">) {
