@@ -9,6 +9,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.condition.DisabledOnOs;
+import org.junit.jupiter.api.condition.OS;
 import org.junit.jupiter.api.io.TempDir;
 
 class StdioSandboxServiceTest {
@@ -24,7 +26,8 @@ class StdioSandboxServiceTest {
     }
 
     private static Optional<SandboxLaunch> wrap(StdioSandboxService s, String name, Path dir) {
-        return s.wrap(name, "npx", List.of("-y", "pkg"), Map.of("API_KEY", "k", "HOME", "/Users/x"), dir);
+        return s.wrap(
+                name, "npx", List.of("-y", "pkg"), Map.of("API_KEY", "k", "HOME", "/Users/x"), dir);
     }
 
     @Test
@@ -59,12 +62,15 @@ class StdioSandboxServiceTest {
         // env: the approved env, with platform-owned names re-pointed into the data dir
         String data = dir.resolve("data").toRealPath().toString();
         assertThat(l.env()).containsEntry("API_KEY", "k");
-        assertThat(l.env()).containsEntry("HOME", data + "/home").containsEntry("TMPDIR", data + "/tmp");
+        assertThat(l.env())
+                .containsEntry("HOME", data + "/home")
+                .containsEntry("TMPDIR", data + "/tmp");
         assertThat(l.env()).containsEntry("npm_config_cache", data + "/npm");
     }
 
     @Test
-    void tenantCannotAimCachesOrHomeOutsideTheDataDirEvenWithOtherCasing(@TempDir Path dir) throws Exception {
+    void tenantCannotAimCachesOrHomeOutsideTheDataDirEvenWithOtherCasing(@TempDir Path dir)
+            throws Exception {
         FakeHost h = FakeHost.mac();
         StdioSandboxService s = service(props(StdioSandboxMode.OS), h);
         SandboxLaunch l =
@@ -72,13 +78,23 @@ class StdioSandboxServiceTest {
                                 "srv",
                                 "npx",
                                 List.of(),
-                                Map.of("NPM_CONFIG_CACHE", "/etc", "home", "/root", "Xdg_Cache_Home", "/etc", "OK", "1"),
+                                Map.of(
+                                        "NPM_CONFIG_CACHE",
+                                        "/etc",
+                                        "home",
+                                        "/root",
+                                        "Xdg_Cache_Home",
+                                        "/etc",
+                                        "OK",
+                                        "1"),
                                 dir)
                         .orElseThrow();
         String data = dir.toRealPath().toString();
         assertThat(l.env().keySet()).doesNotContain("NPM_CONFIG_CACHE", "home", "Xdg_Cache_Home");
         assertThat(l.env().values()).doesNotContain("/etc", "/root");
-        assertThat(l.env()).containsEntry("npm_config_cache", data + "/npm").containsEntry("OK", "1");
+        assertThat(l.env())
+                .containsEntry("npm_config_cache", data + "/npm")
+                .containsEntry("OK", "1");
     }
 
     @Test
@@ -89,13 +105,18 @@ class StdioSandboxServiceTest {
         StdioSandboxService s = service(p, h);
         String grant = "(allow network-outbound (remote tcp))";
         String loopbackDeny = "(deny network-outbound (remote ip \"localhost:*\"))";
-        assertThat(wrap(s, "github", dir).orElseThrow().args().get(1)).contains(grant).contains(loopbackDeny);
-        assertThat(wrap(s, "github", dir).orElseThrow().args().get(1)).doesNotContain("(allow network*)");
+        assertThat(wrap(s, "github", dir).orElseThrow().args().get(1))
+                .contains(grant)
+                .contains(loopbackDeny);
+        assertThat(wrap(s, "github", dir).orElseThrow().args().get(1))
+                .doesNotContain("(allow network*)");
         assertThat(wrap(s, "slack", dir).orElseThrow().args().get(1)).doesNotContain("network");
         p.setSandboxNetworkAllow(List.of("*"));
         assertThat(wrap(s, "anything", dir).orElseThrow().args().get(1)).contains(grant);
         p.setSandboxAllowLoopback(true);
-        assertThat(wrap(s, "anything", dir).orElseThrow().args().get(1)).contains(grant).doesNotContain(loopbackDeny);
+        assertThat(wrap(s, "anything", dir).orElseThrow().args().get(1))
+                .contains(grant)
+                .doesNotContain(loopbackDeny);
     }
 
     @Test
@@ -171,6 +192,7 @@ class StdioSandboxServiceTest {
     }
 
     @Test
+    @DisabledOnOs(value = OS.WINDOWS, disabledReason = "uses Unix paths")
     void linuxPrefersBubblewrapAndMasksHome(@TempDir Path dir) {
         FakeHost h = FakeHost.linuxWithBwrap();
         h.pathDirs = List.of(Path.of("/home/test/.nvm/versions/node/v22/bin"), Path.of("/usr/bin"));
@@ -180,7 +202,8 @@ class StdioSandboxServiceTest {
         assertThat(l.mechanism()).isEqualTo("bubblewrap");
         assertThat(l.degraded()).isFalse();
         assertThat(l.args()).containsSequence("--tmpfs", "/home/test");
-        assertThat(l.args()).containsSequence("--ro-bind-try", "/home/test/.nvm/versions/node/v22/bin");
+        assertThat(l.args())
+                .containsSequence("--ro-bind-try", "/home/test/.nvm/versions/node/v22/bin");
     }
 
     @Test
@@ -210,7 +233,8 @@ class StdioSandboxServiceTest {
         boolean[] up = {false};
         h.probe = argv -> up[0];
         long[] now = {1_000_000_000L};
-        StdioSandboxService s = new StdioSandboxService(props(StdioSandboxMode.OS), h, true, () -> now[0]);
+        StdioSandboxService s =
+                new StdioSandboxService(props(StdioSandboxMode.OS), h, true, () -> now[0]);
 
         assertThat(s.status().available()).isFalse();
         int probesAfterFirst = h.probes.size();
@@ -231,16 +255,21 @@ class StdioSandboxServiceTest {
     }
 
     @Test
-    void thePrivateRootIsMaskedFromTheMacProfileButTheDataDirStaysReadable(@TempDir Path dir) throws Exception {
+    @DisabledOnOs(value = OS.WINDOWS, disabledReason = "uses Unix paths")
+    void thePrivateRootIsMaskedFromTheMacProfileButTheDataDirStaysReadable(@TempDir Path dir)
+            throws Exception {
         Path root = Files.createDirectories(dir.resolve("cache")).toRealPath();
         StdioSandboxService s = service(props(StdioSandboxMode.OS), FakeHost.mac());
         SandboxLaunch l =
-                s.wrap("srv", "npx", List.of(), Map.of(), root.resolve("npm/1/sandbox"), root).orElseThrow();
+                s.wrap("srv", "npx", List.of(), Map.of(), root.resolve("npm/1/sandbox"), root)
+                        .orElseThrow();
         String profile = l.args().get(1);
         int deny = profile.indexOf("(deny file-read* (subpath \"" + root + "\"))");
         int allow = profile.indexOf("(allow file-read* (subpath \"" + root + "/npm/1/sandbox\"))");
         assertThat(deny).isGreaterThanOrEqualTo(0);
-        assertThat(allow).as("the data dir is re-allowed AFTER the mask (last rule wins)").isGreaterThan(deny);
+        assertThat(allow)
+                .as("the data dir is re-allowed AFTER the mask (last rule wins)")
+                .isGreaterThan(deny);
     }
 
     @Test
@@ -252,13 +281,19 @@ class StdioSandboxServiceTest {
         List<List<String>> seen = h.probes;
         h.probe = argv -> true;
         new StdioSandboxService(props(StdioSandboxMode.OS), h, true).status();
-        assertThat(seen).anySatisfy(argv -> assertThat(argv).contains("--kill-child", "--ipc", "--uts"));
+        assertThat(seen)
+                .anySatisfy(argv -> assertThat(argv).contains("--kill-child", "--ipc", "--uts"));
     }
 
     @Test
     void aSymlinkedDataDirIsRefused(@TempDir Path dir) throws Exception {
         Path target = Files.createDirectory(dir.resolve("real"));
-        Path link = Files.createSymbolicLink(dir.resolve("link"), target);
+        Path link = dir.resolve("link");
+        try {
+            Files.createSymbolicLink(link, target);
+        } catch (java.nio.file.FileSystemException e) {
+            org.junit.jupiter.api.Assumptions.abort("this account cannot create symlinks");
+        }
         StdioSandboxService s = service(props(StdioSandboxMode.OS), FakeHost.mac());
         assertThatThrownBy(() -> wrap(s, "srv", link)).isInstanceOf(StdioSandboxException.class);
     }
@@ -282,7 +317,8 @@ class StdioSandboxServiceTest {
     @Test
     void propertiesBindFromKebabCaseKeys() {
         var source =
-                new org.springframework.boot.context.properties.source.MapConfigurationPropertySource(
+                new org.springframework.boot.context.properties.source
+                        .MapConfigurationPropertySource(
                         Map.of(
                                 "app.mcp.stdio.sandbox", "container",
                                 "app.mcp.stdio.sandbox-required", "false",

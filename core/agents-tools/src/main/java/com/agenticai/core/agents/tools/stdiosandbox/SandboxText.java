@@ -43,13 +43,28 @@ final class SandboxText {
         }
     }
 
+    private static final Pattern WINDOWS_DRIVE = Pattern.compile("[A-Za-z]:\\\\.*");
+
     /**
      * A path destined for {@code --mount type=bind,src=...}/{@code -v}: additionally free of the
      * characters those parsers split on.
      */
     static String requireMountPath(Path path, String what) {
-        String s = requirePath(path, what);
-        if (s.indexOf(',') >= 0 || s.indexOf(':') >= 0 || s.indexOf('"') >= 0 || s.indexOf('\\') >= 0) {
+        return requireMountText(requirePath(path, what), what);
+    }
+
+    /**
+     * The character check of {@link #requireMountPath}. A Windows drive path ({@code C:\...}) keeps
+     * its drive colon and backslash separators, which {@code --mount} takes as they are; every
+     * other path may contain neither.
+     */
+    static String requireMountText(String s, String what) {
+        boolean drive = WINDOWS_DRIVE.matcher(s).matches();
+        String rest = drive ? s.substring(2) : s;
+        if (rest.indexOf(',') >= 0
+                || rest.indexOf(':') >= 0
+                || rest.indexOf('"') >= 0
+                || (!drive && rest.indexOf('\\') >= 0)) {
             throw new StdioSandboxException(
                     "The sandbox " + what + " contains a character a container mount cannot take.");
         }
