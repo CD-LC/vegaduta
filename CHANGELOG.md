@@ -8,6 +8,11 @@ Release notes on GitHub are generated from the section for each version.
 
 ## [Unreleased]
 
+### Security
+
+- Values a caller controls (file name, search query, Twilio call and message details, A2A card URL and
+  request path) are stripped of line breaks before they are written to the log (CodeQL `java/log-injection`).
+
   (only the agent's own system prompt, procedures, custom instructions and tools - no standing directives,
   12 skills in 1,800 characters (`app.chat.local-model.skills-*`); everything else is one `search_tools` or
   150 ms per result on a local model; the regex layer still runs on it, and anything with prose goes to

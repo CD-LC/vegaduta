@@ -3,6 +3,7 @@ package com.agenticai.core.omnichannel.twilio;
 import com.agenticai.core.audit.AuditLogService;
 import com.agenticai.core.audit.AuditOutcome;
 import com.agenticai.core.security.TenantContext;
+import com.agenticai.core.security.logging.LogSafe;
 import com.agenticai.core.tenancy.ExternalAccountProvider;
 import com.agenticai.core.tenancy.TenantResolutionService;
 import com.agenticai.core.tenancy.TenantSchemaResolver;
@@ -133,7 +134,7 @@ public class TwilioStatusCallbackController {
                                                     : "")
                                             + ")"
                                     : "");
-            log.warn("{} (SID {})", detail, messageSid);
+            log.warn("{} (SID {})", LogSafe.clean(detail), LogSafe.clean(messageSid));
             auditLogService.record(
                     AUDIT_ACTOR,
                     "channel.whatsapp.delivery_failed",

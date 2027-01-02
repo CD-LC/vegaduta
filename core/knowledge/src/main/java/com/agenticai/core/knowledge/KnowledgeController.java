@@ -10,6 +10,7 @@ import com.agenticai.core.knowledge.dto.KnowledgeStatsResponse;
 import com.agenticai.core.knowledge.dto.SearchRequest;
 import com.agenticai.core.knowledge.dto.SearchResultResponse;
 import com.agenticai.core.security.http.AttachmentDisposition;
+import com.agenticai.core.security.logging.LogSafe;
 import com.agenticai.core.storage.FileStorageException;
 import com.agenticai.core.storage.FileStorageService;
 import jakarta.validation.Valid;
@@ -456,8 +457,8 @@ public class KnowledgeController {
                     "Failed to store original file for knowledge document {} ({}) - text extraction"
                             + " will proceed without it: {}",
                     document.getId(),
-                    filename,
-                    e.getMessage());
+                    LogSafe.clean(filename),
+                    LogSafe.clean(e.getMessage()));
         }
     }
 

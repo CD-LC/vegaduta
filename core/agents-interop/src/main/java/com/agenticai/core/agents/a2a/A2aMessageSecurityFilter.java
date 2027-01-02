@@ -2,6 +2,7 @@ package com.agenticai.core.agents.a2a;
 
 import com.agenticai.core.security.edition.ConditionalOnEditionFeature;
 import com.agenticai.core.security.edition.EditionFeature;
+import com.agenticai.core.security.logging.LogSafe;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.NullNode;
@@ -129,8 +130,8 @@ public class A2aMessageSecurityFilter extends OncePerRequestFilter {
             log.warn(
                     "A2A request refused ({}): {} {}",
                     e.getCode(),
-                    request.getMethod(),
-                    request.getRequestURI());
+                    LogSafe.clean(request.getMethod()),
+                    LogSafe.clean(request.getRequestURI()));
             reject(request, response, e);
         } catch (ServletException | IOException | RuntimeException e) {
             throw e;
