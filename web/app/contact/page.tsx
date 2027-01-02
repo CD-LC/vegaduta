@@ -1,6 +1,6 @@
 import LegalPage, { PublicEmail } from "../components/legal/LegalPage";
 import { BUSINESS_ADDRESS, BUSINESS_EMAIL, BUSINESS_PHONE, CIN_NUMBER, LEGAL_ENTITY } from "../lib/legalEntity";
-import { isOssSite } from "../lib/siteMode";
+import { isOssSite, isServedHref } from "../lib/siteMode";
 import { isBillingEnabled } from "../lib/billing-flag";
 
 const TITLE = "Contact Us — VegaDūta";
@@ -52,7 +52,7 @@ export default function ContactPage() {
             </a>
           </Row>
         )}
-        {isBillingEnabled() && (
+        {isBillingEnabled() && isServedHref("/refund-policy") && (
           <Row label="Billing and refunds">
             See the{" "}
             <a href="/refund-policy" className="text-primary hover:underline">

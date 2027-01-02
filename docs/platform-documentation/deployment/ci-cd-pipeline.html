@@ -38,7 +38,7 @@
     <tr><td><code>scorecard.yml</code></td><td>weekly (Tuesday 05:41 UTC); push; dispatch</td><td>OpenSSF Scorecard analysis; SARIF uploaded.</td></tr>
     <tr><td><code>release.yml</code></td><td>tag <code>v*.*.*</code>; dispatch with an existing <code>tag</code></td><td>Publishes images, charts, SBOMs and the source tarball (below).</td></tr>
     <tr><td><code>e2e.yml</code></td><td>nightly (03:17 UTC); dispatch</td><td>Builds the compose stack from the commit (full stack + build + CI overlays with a mock OpenAI-compatible provider), waits for health, runs the Playwright suite in <code>tests/e2e</code>. Dispatch inputs choose compose files, profiles and specs.</td></tr>
-    <tr><td><code>labeler.yml</code></td><td>pull request target (opened, synchronize, reopened)</td><td>Applies labels with <code>actions/labeler</code>.</td></tr>
+    <tr><td><code>labeler.yml</code></td><td>pull request (opened, synchronize, reopened); fork PRs are skipped</td><td>Applies labels with <code>actions/labeler</code>.</td></tr>
     <tr><td><code>stale.yml</code></td><td>daily (06:33 UTC); dispatch</td><td>Marks issues and PRs stale after 60 days, closes 14 days later; exempts pinned, security, roadmap and similar labels, and draft PRs.</td></tr>
   </tbody>
 </table>

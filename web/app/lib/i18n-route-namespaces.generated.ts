@@ -3412,6 +3412,26 @@ export const ROUTE_NAMESPACES: Readonly<Record<string, readonly string[]>> = {
     "selectComponent",
     "systemStatusPanel"
   ],
+  "/use-cases": [
+    "auditNotifications",
+    "brandIdentityModal",
+    "controls",
+    "desktopAutomation",
+    "edge",
+    "featureUnavailable",
+    "hcComponentsAppShell",
+    "hcComponentsAvatarUploadModal",
+    "hcComponentsMaintenanceScreen",
+    "hcComponentsMiniCatchGame",
+    "hcComponentsShellRailFooter",
+    "hcComponentsTrustStrip",
+    "keyboard",
+    "localCode",
+    "nav",
+    "pageGuide",
+    "systemStatusPanel",
+    "useCases"
+  ],
   "/view-as": [],
   "/w/[shareId]": [
     "hcWShareIdPage"
