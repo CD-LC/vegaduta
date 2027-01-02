@@ -151,6 +151,19 @@ class UseCasePacksIT extends AbstractContextIT {
         }
     }
 
+    @Test
+    void admissionsHelpdeskAnswersFromTheProspectusAndAsksBeforeActing() {
+        UUID workflowId = install("admissions-helpdesk");
+        Result question = run(workflowId, "admissions-helpdesk", "kannada-fee");
+        Result request = run(workflowId, "admissions-helpdesk", "visit-request");
+        if (REAL_URL == null) {
+            assertThat(question.approvals()).isZero();
+            assertThat(question.trace()).contains("Answer (not sent)", "courses-and-fees.md");
+            assertThat(request.approvals()).isOne();
+            assertThat(request.trace()).contains("Approved action (not executed)");
+        }
+    }
+
     private UUID install(String id) {
         UseCasePack pack = catalog.find(id).orElseThrow();
         UseCaseService.Installed first = useCases.install(pack);

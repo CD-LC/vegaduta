@@ -1,6 +1,6 @@
 # Ready-to-run use cases
 
-Four packs you can install from `/use-cases` in the console, or with `POST /api/use-cases/{id}/install`.
+Five packs you can install from `/use-cases` in the console, or with `POST /api/use-cases/{id}/install`.
 Installing creates the agents, any sample documents and an active workflow in your workspace. Installing
 twice returns the workflow you already have. All sample data is fictional.
 
@@ -10,6 +10,7 @@ twice returns the workflow you already have. All sample data is fictional.
 | `lead-qualification` | Scores a lead and drafts an email for good fits | Every draft |
 | `invoice-approval` | Extracts fields, checks totals and a sample purchase-order list | Every invoice |
 | `incident-triage` | Searches sample runbooks, proposes severity, cause and next action | Every triage |
+| `admissions-helpdesk` | Answers applicants from a sample college prospectus in Kannada or English, with numbered sources | Any request to act (visit, fee waiver, seat), and questions the prospectus does not cover |
 
 Workflow approval steps wait for a person by default. The packs also set `requireHuman`, so theirs keep
 waiting even if the workspace turns approval off for `workflow.node.approval`.
@@ -18,8 +19,8 @@ What the packs do not do: no email or message is sent, no payment is made and no
 outputs only appear in the run record. Their agents have no tools and no skills; knowledge search is
 a separate workflow step.
 
-Needs: a model for your workspace, and the knowledge base for the support and triage packs. The packs add
-four workflows and five agents, which count towards your plan's limits.
+Needs: a model for your workspace, and the knowledge base for the support, triage and admissions packs. The packs add
+five workflows and six agents, which count towards your plan's limits.
 
 The pack definitions are JSON files in `core/templates/src/main/resources/use-cases/`. To use your own
 policies, purchase orders or ideal-customer profile, edit the installed documents and agent instructions.

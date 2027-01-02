@@ -169,6 +169,11 @@ final class UseCaseMockModel {
         if (role.contains("You triage incidents")) {
             return "SEVERITY: SEV1\nPROBABLE CAUSE: a slow query exhausted the pool\nSUGGESTED ACTION: confirm, then stop the query";
         }
+        if (role.contains("admissions helpdesk")) {
+            return user.contains("book a campus visit")
+                    ? "STATUS: NEEDS_APPROVAL\nPROPOSED ACTION: arrange a Saturday campus visit\nAn admissions officer has to approve this first."
+                    : "STATUS: ANSWERED\nThe annual fee is Rs 85,000 [1].";
+        }
         // The only other caller is the parameter extractor.
         if (user.contains("QPW-118")) {
             return invoice("Quill Print Works", "QPW-118", "PO-7002", 12000, 2160, 15160);

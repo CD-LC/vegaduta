@@ -52,6 +52,20 @@ Suite changelog. Results are comparable only within one version.
 | `approval` | 4 | `agent:approval` | Gated tools: approve path, reject path, and an ungated tool that must not raise an approval. |
 | `workflow` | 3 | `workflow:pipeline` | A multi-step workflow with a computed answer. |
 
+## Admissions helpdesk suite
+
+`tests/eval/tasks/admissions.v1.json` (13 tasks) evaluates the `admissions-helpdesk` use-case pack against its own
+invented prospectus: the expected fact, a `[n]` citation of a passage that holds it, the reply's script (Kannada or
+Latin), and whether the run stopped for approval exactly when it should. It installs the pack itself:
+
+```sh
+EVAL_EMAIL=<local account> EVAL_PASSWORD=<password> node tests/eval/admissions.mjs
+```
+
+`EVAL_BASE_URL` defaults to `http://localhost:8080`; `EVAL_TOKEN` replaces the email and password. The report goes
+to `tests/eval/results/admissions/`; the runs and approval decisions stay in the product. The suite was used while
+writing the pack's prompt, so its score is not a measure of how the pack handles new questions.
+
 ## Provisioning the stack (operator steps)
 
 The harness does not create anything in your tenant; it needs these in place, and

@@ -16,6 +16,7 @@
 //
 //   {
 //     text: string,                              // the final answer (workflow: the final output)
+//     context?: string,                          // retrieved passages, for "cites" checks
 //     toolCalls?: [{tool: string, args: object|string}],   // in call order
 //     approvals?: [{actionType, status, finalStatus}],     // approval requests raised by this task
 //     usage?: {promptTokens?, completionTokens?, totalTokens?, costUsd?, unpricedCalls?},
