@@ -1,0 +1,24 @@
+{
+  "consumer": "web",
+  "provider": "core",
+  "interactions": [
+    {
+      "id": "get-api-use-cases",
+      "method": "GET",
+      "path": "/api/use-cases",
+      "status": 200,
+      "response": {
+        "requiredFields": []
+      }
+    },
+    {
+      "id": "post-api-use-cases-id-install",
+      "method": "POST",
+      "path": "/api/use-cases/{id}/install",
+      "status": 200,
+      "response": {
+        "requiredFields": []
+      }
+    }
+  ]
+}

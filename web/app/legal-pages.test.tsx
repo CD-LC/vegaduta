@@ -19,12 +19,15 @@ function expectPolicyNav() {
 
 describe("public policy pages (payment-gateway verification)", () => {
   // The price list and the refund/shipping policies are billing surfaces: they
-  // only exist when the operator turns billing on (lib/billing-flag.ts).
+  // only exist when the operator turns billing on (lib/billing-flag.ts) and the site runs in classic mode
+  // (lib/siteMode.ts); oss mode redirects them away.
   beforeEach(() => {
     process.env.NEXT_PUBLIC_BILLING_ENABLED = "1";
+    process.env.NEXT_PUBLIC_SITE_MODE = "classic";
   });
   afterEach(() => {
     delete process.env.NEXT_PUBLIC_BILLING_ENABLED;
+    delete process.env.NEXT_PUBLIC_SITE_MODE;
   });
 
   it("refund policy states the cancellation rule, the 7-day refund and how to ask", () => {

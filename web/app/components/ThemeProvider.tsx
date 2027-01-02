@@ -19,8 +19,16 @@ const ACCENT_KEY = "agentic_theme_accent";
 // on <html> pre-paint (NO_FLASH_SCRIPT) and kept in sync here.
 export const PREF_DEFAULTS = { bg: "mesh", motion: "full", contrast: "normal" } as const;
 export type PrefKey = keyof typeof PREF_DEFAULTS;
-const PREF_STORAGE: Record<PrefKey, string> = { bg: "agentic_theme_bg", motion: "agentic_theme_motion", contrast: "agentic_theme_contrast" };
-export const PREF_OPTIONS: Record<PrefKey, string[]> = { bg: ["mesh", "plain"], motion: ["full", "reduced"], contrast: ["normal", "high"] };
+const PREF_STORAGE: Record<PrefKey, string> = {
+  bg: "agentic_theme_bg",
+  motion: "agentic_theme_motion",
+  contrast: "agentic_theme_contrast",
+};
+export const PREF_OPTIONS: Record<PrefKey, string[]> = {
+  bg: ["mesh", "plain"],
+  motion: ["full", "reduced"],
+  contrast: ["normal", "high"],
+};
 const MODE_KEY = "agentic_theme_mode";
 // Random light/dark per VISIT until the visitor picks one (direct instruction
 // 2026-09-10: "just dark or light theme, it should be random on user visits
@@ -38,14 +46,6 @@ const MODE_KEY = "agentic_theme_mode";
 const MODE_EXPLICIT_KEY = "agentic_theme_mode_explicit";
 const SESSION_MODE_KEY = "agentic_theme_mode_session";
 const DEFAULT_ACCENT = "indigo";
-// DARK is the product default (direct instruction 2026-08-12: "make dark
-// theme as default instead of geo time"). Previously "system", which the
-// WeatherThemeEngine then corrected to local day/night — so a first-time
-// visitor's theme depended on their clock. Now every visitor without an
-// explicit ThemePicker choice lands on dark; because the stored-or-default
-// mode is no longer "system", WeatherThemeEngine's day/night mode driving
-// (setWeatherResolvedMode's gate below) is inert unless a user explicitly
-// picks System in ThemePicker — which remains a real, honored choice.
 const DEFAULT_MODE = "light"; // Tier 1 (2026-09-24): light paper is the default; dark stays as the one alternate.
 
 // Landing per-refresh RANDOM accent retired (2026-08-12, direct instruction
@@ -54,12 +54,7 @@ const DEFAULT_MODE = "light"; // Tier 1 (2026-09-24): light paper is the default
 // looks identical on every visit and every page. Explicit ThemePicker choice
 // and the per-login session accent keep their precedence unchanged.
 // Set the first time a person actually clicks a swatch in ThemePicker (see
-// setAccent below) - lets WeatherThemeEngine.js tell "tenant genuinely
-// picked Rose" apart from "still just sitting at the indigo default,"
-// without needing a seventh accent value or any change to what's stored in
-// ACCENT_KEY itself. Once this flag is set, WeatherThemeEngine's weather ->
-// accent mapping permanently stops touching accent for this browser -
-// exactly the "never override an explicit choice" rule it has to follow.
+// setAccent below), so an explicit pick is never overridden by a per-login accent.
 const ACCENT_EXPLICIT_KEY = "agentic_theme_accent_user_set";
 
 // Per-login accent (sessionStorage, per-tab). Owned exclusively by
@@ -90,7 +85,9 @@ export const VISIT_ACCENT_KEYS = ACCENTS.map((a) => a.key);
 const ThemeContext = createContext(null);
 
 function systemPrefersDark() {
-  return typeof window !== "undefined" && window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+  return (
+    typeof window !== "undefined" && window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches
+  );
 }
 
 function applyTheme(accent: string, mode: ThemeMode): ResolvedThemeMode {
@@ -107,7 +104,8 @@ function applyTheme(accent: string, mode: ThemeMode): ResolvedThemeMode {
 // would silently flip a rolled-dark visitor to light. Read the live DOM
 // instead - the same trick setMode already uses for the live accent.
 function currentMode(): ThemeMode {
-  if (window.localStorage.getItem(MODE_EXPLICIT_KEY)) return (window.localStorage.getItem(MODE_KEY) || DEFAULT_MODE) as ThemeMode;
+  if (window.localStorage.getItem(MODE_EXPLICIT_KEY))
+    return (window.localStorage.getItem(MODE_KEY) || DEFAULT_MODE) as ThemeMode;
   return document.documentElement.getAttribute("data-mode") === "dark" ? "dark" : "light";
 }
 
@@ -168,13 +166,12 @@ export default function ThemeProvider({ children }: { children: ReactNode }) {
     };
     media.addEventListener("change", onChange);
     return () => media.removeEventListener("change", onChange);
-     
   }, []);
 
   const setAccent = useCallback((next: string) => {
     setAccentState(next);
     window.localStorage.setItem(ACCENT_KEY, next);
-    window.localStorage.setItem(ACCENT_EXPLICIT_KEY, "1"); // a real click - lock out WeatherThemeEngine's auto accent for good
+    window.localStorage.setItem(ACCENT_EXPLICIT_KEY, "1"); // a real click - no automatic accent may override it
     document.documentElement.setAttribute("data-accent-source", "explicit"); // top of precedence, everywhere, forever
     setResolvedMode(applyTheme(next, currentMode())); // accent click must never change mode
   }, []);
@@ -191,47 +188,6 @@ export default function ThemeProvider({ children }: { children: ReactNode }) {
     // live random/session accent to indigo on any light/dark toggle.
     const liveAccent = document.documentElement.getAttribute("data-accent") || DEFAULT_ACCENT;
     setResolvedMode(applyTheme(liveAccent, next));
-  }, []);
-
-  // WeatherThemeEngine.js's two entry points - deliberately separate from
-  // setAccent/setMode above rather than reusing them, because those two
-  // always persist as a genuine user preference. Both of these instead
-  // check/respect that a real preference hasn't already been set, and never
-  // write ACCENT_EXPLICIT_KEY or MODE_KEY themselves - a later real click on
-  // either control still always wins, and (mode) a page reload still
-  // resolves "system" from scratch (OS preference first, corrected to the
-  // weather-engine's day/night read a moment later) rather than getting
-  // stuck on whatever the last computed value happened to be.
-  const setWeatherAccent = useCallback((next: string) => {
-    if (!ACCENTS.some((a) => a.key === next)) return; // single-accent build: ignore palettes no longer offered
-    if (window.localStorage.getItem(ACCENT_EXPLICIT_KEY) === "1") return; // real user choice already made - never override
-    const source = document.documentElement.getAttribute("data-accent-source");
-    // Weather is the BASE layer only. An explicit pick, a per-login session
-    // accent, the logged-in brand default AND the anonymous per-visit roll
-    // ('visit', painted by NO_FLASH_SCRIPT) all outrank it. Because every
-    // load paints one of those before this can run, the weather accent is in
-    // practice always superseded — that is the requested precedence, NOT a
-    // bug. Do NOT "restore" a weather->accent write here to fix it. Weather
-    // still drives day/night MODE via setWeatherResolvedMode below
-    // (untouched), and WeatherThemeEngine still sets data-weather.
-    // Inverted guard: anything other than "no source yet" or an earlier
-    // weather write wins, so a newly added source can't slip past this.
-    if (source !== null && source !== "weather") return;
-    setAccentState(next);
-    document.documentElement.setAttribute("data-accent-source", "weather");
-    // No longer persisted to ACCENT_KEY: ACCENT_KEY is now the explicit-choice
-    // slot only, and persisting a weather accent there would re-stick it across
-    // refreshes exactly like the old new-user random did.
-    setResolvedMode(applyTheme(next, currentMode())); // never lets a weather write change mode
-  }, []);
-
-  const setWeatherResolvedMode = useCallback((resolved: ResolvedThemeMode) => {
-    // Only meaningful while mode is still "system" - the moment a tenant
-    // explicitly picks Light or Dark in ThemePicker, that's a real
-    // preference and this must never touch it again.
-    if ((window.localStorage.getItem(MODE_KEY) || DEFAULT_MODE) !== "system") return;
-    document.documentElement.setAttribute("data-mode", resolved);
-    setResolvedMode(resolved);
   }, []);
 
   // Called by SessionAccentEngine to sync React state + <html> to whatever
@@ -260,8 +216,8 @@ export default function ThemeProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const value = useMemo(
-    () => ({ accent, mode, resolvedMode, setAccent, setMode, setWeatherAccent, setWeatherResolvedMode, setSessionAccent, accents: ACCENTS, prefs, setPref }),
-    [accent, mode, resolvedMode, setAccent, setMode, setWeatherAccent, setWeatherResolvedMode, setSessionAccent, prefs, setPref]
+    () => ({ accent, mode, resolvedMode, setAccent, setMode, setSessionAccent, accents: ACCENTS, prefs, setPref }),
+    [accent, mode, resolvedMode, setAccent, setMode, setSessionAccent, prefs, setPref]
   );
 
   return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>;

@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Fragment, type ReactNode } from "react";
 import BrandName from "../BrandName";
 import { filterBillingItems } from "../../lib/billing-flag";
+import { isServedHref } from "../../lib/siteMode";
 import { ENTITY_FACTS } from "../../lib/platform-facts";
 
 /** The deployment's public support address (NEXT_PUBLIC_CONTACT_EMAIL). */
@@ -101,18 +102,20 @@ export default function LegalPage({
           {children}
         </div>
         <nav aria-label="Policies" className="mt-12 flex flex-wrap gap-x-3 gap-y-2 border-t border-border pt-6 text-sm">
-          {filterBillingItems(LINKS).map((l, i) => (
-            <span key={l.href} className="flex items-center gap-3">
-              {i > 0 && (
-                <span className="text-muted-foreground" aria-hidden="true">
-                  ·
-                </span>
-              )}
-              <Link href={l.href} className="text-primary hover:underline">
-                {l.label}
-              </Link>
-            </span>
-          ))}
+          {filterBillingItems(LINKS)
+            .filter((l) => isServedHref(l.href))
+            .map((l, i) => (
+              <span key={l.href} className="flex items-center gap-3">
+                {i > 0 && (
+                  <span className="text-muted-foreground" aria-hidden="true">
+                    ·
+                  </span>
+                )}
+                <Link href={l.href} className="text-primary hover:underline">
+                  {l.label}
+                </Link>
+              </span>
+            ))}
         </nav>
       </div>
     </main>

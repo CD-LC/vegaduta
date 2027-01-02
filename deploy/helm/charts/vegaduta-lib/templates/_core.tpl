@@ -538,7 +538,17 @@ APP_QUALITY_BOOT_ORPHAN_SWEEP: "stale"
 {{- $env := include "vegaduta-lib.coreEnvFinal" . | fromYaml -}}
 {{- $secretEnv := include "vegaduta-lib.coreSecretEnv" $root | fromYamlArray -}}
 {{- $envFrom := include "vegaduta-lib.coreEnvFrom" $root | fromYamlArray -}}
-{{- include "vegaduta-lib.deployment" (dict "root" $root "env" $env "secretEnv" $secretEnv "envFrom" $envFrom "podAnnotations" (dict "checksum/core-config" (include "vegaduta-lib.coreChecksum" $root))) -}}
+{{- /* Only the API creates the control-plane tables (Flyway on boot); the other shapes validate the
+  schema at startup, so on a first install they crash once if they start before it. A Service accepts
+  connections only when a pod behind it is ready, so wait for the API's port. */ -}}
+{{- $inits := list -}}
+{{- $w := $root.Values.waitForApi | default dict -}}
+{{- $components := ($root.Values.global | default dict).components | default dict -}}
+{{- if and (ne .role "api") (ne (toString $w.enabled) "false") (ne (toString $components.core) "false") -}}
+{{- $api := include "vegaduta-lib.componentName" (dict "root" $root "name" "core") -}}
+{{- $inits = list (dict "name" "wait-for-api" "image" (include "vegaduta-lib.image" $root) "imagePullPolicy" (include "vegaduta-lib.imagePullPolicy" $root) "command" (list "bash" "-c" (printf "for i in $(seq 1 %d); do (exec 3<>/dev/tcp/%s/8080) 2>/dev/null && echo \"API ready\" && exit 0; echo \"waiting for %s:8080\"; sleep 5; done; exit 1" (int ($w.attempts | default 120)) $api $api)) "resources" (dict "requests" (dict "cpu" "10m" "memory" "32Mi") "limits" (dict "memory" "128Mi")) "securityContext" (include "vegaduta-lib.securityContext" $root | fromYaml)) -}}
+{{- end -}}
+{{- include "vegaduta-lib.deployment" (dict "root" $root "env" $env "secretEnv" $secretEnv "envFrom" $envFrom "initContainers" $inits "podAnnotations" (dict "checksum/core-config" (include "vegaduta-lib.coreChecksum" $root))) -}}
 {{- end -}}
 
 {{/* Migrate Job: the API image with APP_TENANCY_MIGRATE_ONLY=true. It runs

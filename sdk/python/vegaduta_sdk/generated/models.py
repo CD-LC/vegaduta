@@ -10965,6 +10965,29 @@ class UpdatePhoneNumberRequest(TypedDict):
     phoneNumber: str
 
 
+class UseCaseController_UseCaseList(TypedDict, total=False):
+    useCases: List[UseCaseController_UseCaseSummary]
+
+
+class UseCaseController_UseCaseSummary(TypedDict, total=False):
+    id: str
+    title: str
+    summary: str
+    disclaimer: str
+    samples: List[UseCasePack_Sample]
+
+
+class UseCasePack_Sample(TypedDict, total=False):
+    id: str
+    label: str
+    input: str
+
+
+class UseCaseService_Installed(TypedDict, total=False):
+    workflowId: str
+    alreadyInstalled: bool
+
+
 class UserMemoryController_BlockView(TypedDict, total=False):
     label: str
     content: str
