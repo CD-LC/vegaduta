@@ -367,6 +367,7 @@ Deferred [Mvc [pattern='/api/agent-bundles/import', POST], Ant [pattern='/api/ag
 Deferred [Mvc [pattern='/api/agent-bundles/preview', POST], Ant [pattern='/api/agent-bundles/preview', POST]] => ------------Y-----YY-
 Deferred [Mvc [pattern='/api/agents/*/duplicate', POST], Ant [pattern='/api/agents/*/duplicate', POST]] => ------------Y-----YY-
 Deferred [Mvc [pattern='/api/templates/*/import', POST], Ant [pattern='/api/templates/*/import', POST]] => ------------Y-----YY-
+Deferred [Mvc [pattern='/api/use-cases/*/install', POST], Ant [pattern='/api/use-cases/*/install', POST]] => ------------Y-----YY-
 Deferred [Mvc [pattern='/api/agents/*/quality/simulations/personas', POST], Ant [pattern='/api/agents/*/quality/simulations/personas', POST]] => ------------Y-----YY-
 Deferred [Mvc [pattern='/api/templates', POST], Ant [pattern='/api/templates', POST]] => ---------------Y---Y-
 Deferred [Mvc [pattern='/api/templates/*/submit', POST], Ant [pattern='/api/templates/*/submit', POST]] => ---------------Y---Y-

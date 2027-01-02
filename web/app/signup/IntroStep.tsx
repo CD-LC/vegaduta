@@ -82,11 +82,10 @@ export function IntroStep({ onContinue }: { onContinue: () => void }) {
               this list can't drift from what the plan actually enforces. */}
           <FreePlanIncludes heading={false} compact />
 
-          {/* The one Free-plan rule that used to be a post-signup surprise:
-              agents lock to read-only 24h after creation (duplicate for a
-              fresh editable copy). Same fact the landing FAQ states - said
-              here so nobody meets it for the first time inside the workbench. */}
-          <p className="vd-auth__note">{t("editWindowNote")}</p>
+          {/* The one Free-plan rule that used to be a post-signup surprise: agents lock to read-only 24h after
+              creation (duplicate for a fresh editable copy). Not in free mode: core resolves every tenant as
+              UNLIMITED there, and EditLockPolicy only locks FREE, so the warning would be false. */}
+          {!FREE_MODE && <p className="vd-auth__note">{t("editWindowNote")}</p>}
 
           <p className="vd-auth__label">{t("proofsLabel")}</p>
           <ul className="vd-auth__proofs">

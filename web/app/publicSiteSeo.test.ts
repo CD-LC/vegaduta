@@ -74,8 +74,11 @@ describe("plugins page has one source of truth (SE-46)", () => {
 
   it("does not say Available for a plugin the catalog has no build for", () => {
     const out = applyCatalog(SURFACES, catalog(null));
-    for (const id of ["vscode", "jetbrains", "chrome"]) {
-      expect(out.find((s) => s.id === id)?.status, id).toBe("preview");
+    expect(out.find((s) => s.id === "chrome")?.status).toBe("preview");
+    // VS Code and JetBrains install from their marketplaces, so a missing
+    // download here does not make them unavailable.
+    for (const id of ["vscode", "jetbrains"]) {
+      expect(out.find((s) => s.id === id)?.status, id).toBe("available");
     }
     expect(out.find((s) => s.id === "mcp-server")?.status).toBe("available");
   });

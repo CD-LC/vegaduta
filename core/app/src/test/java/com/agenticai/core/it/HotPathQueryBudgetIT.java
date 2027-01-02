@@ -22,6 +22,7 @@ import com.agenticai.core.security.TenantContext;
 import com.agenticai.core.security.TenantLimits;
 import com.agenticai.core.security.TenantPlan;
 import com.agenticai.core.tenancy.FeatureFlagService;
+import com.agenticai.core.tenancy.FreeModeService;
 import com.agenticai.core.tenancy.Tenant;
 import com.agenticai.core.tenancy.TenantMigrationService;
 import com.agenticai.core.tenancy.TenantRepository;
@@ -49,6 +50,7 @@ import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.test.context.TestPropertySource;
+import org.springframework.test.util.ReflectionTestUtils;
 import org.springframework.transaction.support.TransactionTemplate;
 
 /**
@@ -78,7 +80,13 @@ import org.springframework.transaction.support.TransactionTemplate;
             // The longest TTL allowed, so "warm" means warm however long the test takes: the
             // defaults (3 s) can lapse between two measured turns.
             "app.chat.hotpath.agent-projection-ttl=30s",
-            "app.chat.hotpath.config-lookup-ttl=30s"
+            "app.chat.hotpath.config-lookup-ttl=30s",
+            // Same reason, for the 10 s caches a turn also reads through: the platform's free-mode
+            // flag, the tenant status and the tenant's runtime limits. A refresh is one read per
+            // pod per TTL, not a per-turn query, so it must not land inside a measured turn.
+            "app.free-mode.cache-ms=30000",
+            "app.tenant.status-cache-ttl=30s",
+            "app.agent-runtime.cache-ttl=30s"
         })
 class HotPathQueryBudgetIT extends AbstractContextIT {
 
@@ -101,6 +109,7 @@ class HotPathQueryBudgetIT extends AbstractContextIT {
     @Autowired private TenantLimits tenantLimits;
     @Autowired private FeatureFlagService featureFlags;
     @Autowired private AgentVersionResolutionService versionResolution;
+    @Autowired private FreeModeService freeMode;
 
     private static HttpServer modelServer;
 
@@ -224,10 +233,19 @@ class HotPathQueryBudgetIT extends AbstractContextIT {
         HotpathLookups.configure(LOOKUP_TTL);
     }
 
-    /** Both caches start empty, so the "cold" number is the same whichever test ran before. */
+    /**
+     * The config caches and the free-mode flag start empty, so the "cold" number is the same
+     * whichever test ran before, and a flag cached by an earlier test cannot run out of its TTL in
+     * the middle of a warm turn (it did on slower CI runners: one extra platform_setting read).
+     */
     private void forgetEveryCachedConfigAnswer() {
         HotpathCaches.evictTenantConfig(null);
         HotpathCaches.evictPlatformConfig();
+        // FreeModeService has no eviction hook: production only ever waits for its TTL.
+        AtomicReference<?> flag =
+                (AtomicReference<?>) ReflectionTestUtils.getField(freeMode, "cache");
+        assertThat(flag).as("FreeModeService's cached flag").isNotNull();
+        flag.set(null);
     }
 
     @Test
@@ -491,6 +509,7 @@ class HotPathQueryBudgetIT extends AbstractContextIT {
     void aPlanLookupCostsOneConnection() {
         Statistics stats = entityManagerFactory.unwrap(SessionFactory.class).getStatistics();
 
+        forgetEveryCachedConfigAnswer(); // a cached free-mode flag would answer without a read
         stats.clear();
         TenantPlan plan = tenantLimits.plan(SCHEMA);
         long connections = stats.getConnectCount();

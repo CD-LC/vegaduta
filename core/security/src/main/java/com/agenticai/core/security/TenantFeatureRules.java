@@ -453,6 +453,7 @@ final class TenantFeatureRules {
                         HttpMethod.POST,
                         "/api/agents/*/duplicate",
                         "/api/templates/*/import",
+                        "/api/use-cases/*/install",
                         "/api/agents/*/quality/simulations/personas")
                 .hasAuthority("PERM_MANAGE_AGENTS")
                 // Sharing a template snapshots an agent or workflow's

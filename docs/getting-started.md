@@ -139,7 +139,9 @@ Workflows chain agents, tools and logic, with human approval where you want a
 person to sign off. Import a starter from
 [`examples/workflow-templates`](../examples/workflow-templates) or build one on
 the canvas: add an agent step, then an **approval** step, then an output.
-Runs pause at the approval step until someone approves in the console.
+Runs pause at the approval step until someone approves in the console. This is
+the default for every Approval step. A workspace that wants unattended runs can
+turn approval off for the action `workflow.node.approval`.
 
 Lite runs workflows on the in-process engine. Durable, long-running workflows
 on Temporal need the Full tier (`--profile temporal`).

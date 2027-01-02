@@ -26,7 +26,6 @@ import ToastHost from "./components/ToastHost";
 import RouteTransition from "./components/RouteTransition";
 import { TourProvider } from "./components/TourProvider";
 import TourOverlay from "./components/tour/TourOverlay";
-import WeatherThemeEngine from "./components/WeatherThemeEngine";
 import SessionAccentEngine from "./components/SessionAccentEngine";
 import { I18nProvider } from "./lib/i18n";
 import { SUPPORTED_LOCALES, DEFAULT_LOCALE, LOCALE_COOKIE, INDEXABLE_LOCALES } from "./lib/i18n-config";
@@ -308,10 +307,6 @@ export default async function RootLayout({ children }: { children: React.ReactNo
              * so toasts still render regardless of theme state. */}
             <ToastHost />
             <ThemeProvider>
-              {/* Reads/writes ThemeProvider's own accent+mode state, so it has
-               * to live inside the provider, not alongside GlobalCursorFX
-               * above - see WeatherThemeEngine.js for what it does with them. */}
-              <WeatherThemeEngine />
               {/* Platform announcement banner + the /api/public/status poll that
                * also drives AppShell's maintenance screen (platformStatus.ts).
                * Above AuthProvider so public pages show the banner too. */}
@@ -352,9 +347,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
                    * AppChromeProvider is the authenticated console subtree; it
                    * self-gates on auth.isAuthenticated() so the pass-through on
                    * public routes leaves logged-out visitors on the landing
-                   * per-refresh random. WeatherThemeEngine stays ABOVE AuthProvider
-                   * (it must run for logged-out visitors too); its accent now
-                   * yields to this layer via ThemeProvider.setWeatherAccent. */}
+                   * per-refresh random. */}
                   <SessionAccentEngine />
                   <SystemHealthProvider>
                     {/* Polled, localStorage-diffed "the platform-hosted model

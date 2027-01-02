@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { isServedHref } from "../../../lib/siteMode";
 import { notFound } from "next/navigation";
 import { ArrowRight, ChevronRight, Sparkles, Zap } from "lucide-react";
 import BrandName from "../../../components/BrandName";
@@ -457,22 +458,25 @@ export default async function IndustryWorkflowsPage({ params }: Params) {
             89 industry URLs) never linked to /compare, /why-vegaduta or
             /whatsapp-cost-calculator — one small addition here fans real
             internal link equity out across every one of those pages. */}
-        <section className="mt-8 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted-foreground">
-          <Link href="/compare" className="font-medium text-primary underline-offset-4 hover:underline">
-            See how VegaDūta compares to n8n, Dify and Botpress
-          </Link>
-          <span aria-hidden="true">·</span>
-          <Link href="/why-vegaduta" className="font-medium text-primary underline-offset-4 hover:underline">
-            Why VegaDūta&apos;s architecture
-          </Link>
-          <span aria-hidden="true">·</span>
-          <Link
-            href="/whatsapp-cost-calculator"
-            className="font-medium text-primary underline-offset-4 hover:underline"
-          >
-            Estimate your WhatsApp API costs
-          </Link>
-        </section>
+        {/* All three are commercial pages, which oss mode redirects to "/". */}
+        {isServedHref("/compare") && (
+          <section className="mt-8 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted-foreground">
+            <Link href="/compare" className="font-medium text-primary underline-offset-4 hover:underline">
+              See how VegaDūta compares to n8n, Dify and Botpress
+            </Link>
+            <span aria-hidden="true">·</span>
+            <Link href="/why-vegaduta" className="font-medium text-primary underline-offset-4 hover:underline">
+              Why VegaDūta&apos;s architecture
+            </Link>
+            <span aria-hidden="true">·</span>
+            <Link
+              href="/whatsapp-cost-calculator"
+              className="font-medium text-primary underline-offset-4 hover:underline"
+            >
+              Estimate your WhatsApp API costs
+            </Link>
+          </section>
+        )}
       </main>
     </div>
   );

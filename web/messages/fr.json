@@ -260,7 +260,7 @@
     "newToVegaduta": "Nouveau sur VegaDūta ?",
     "startFree": "Commencer gratuitement",
     "tryWithoutAccount": "ou essayez sans compte",
-    "trustLine": "Connexion sécurisée · vos données restent dans votre espace de travail et votre région",
+    "trustLine": "Connexion sécurisée · vos données sont isolées des autres espaces de travail",
     "local": {
       "signin": {
         "forgotPassword": "Forgot password?",
@@ -4902,7 +4902,7 @@
     "atlas_mobile_body": "Chat, tâches rapides, workflows et approbations sur votre téléphone, avec l'IA sur l'appareil pour les modèles compatibles. Actuellement une version bêta à télécharger directement.",
     "atlas_mobile_where": "Console → Channels → Mobile → download.",
     "atlas_security_title": "Sécurité par défaut",
-    "atlas_security_body": "Connexion Keycloak (OIDC, PKCE), clés de fournisseurs et secrets de canaux chiffrés en AES, un schéma de base de données isolé par espace de travail, export complet et effacement sur demande.",
+    "atlas_security_body": "Connexion Keycloak (OIDC, PKCE), clés de fournisseurs et secrets de canaux chiffrés en AES, un schéma de base de données isolé par espace de travail, export et effacement sur demande.",
     "atlas_security_where": "Chaque compte, dès la première minute.",
     "atlas_touch_title": "Toucher — appareils",
     "atlas_touch_where": "Pas encore disponible.",
@@ -5106,7 +5106,7 @@
     "security_verified_title": "Comptes vérifiés",
     "security_verified_body": "La vérification de l'e-mail est requise avant tout accès au tableau de bord.",
     "security_data_title": "Vos données, à vous",
-    "security_data_body": "Exportation et suppression complètes sur demande — vous gardez le contrôle de vos informations.",
+    "security_data_body": "Exportation et suppression sur demande — vous gardez le contrôle de vos informations.",
     "security_transport_title": "Transport chiffré",
     "security_transport_body": "Servi entièrement en HTTPS via le réseau mondial de Cloudflare.",
     "closing_badge": "Votre propre IA agentique",
@@ -6781,7 +6781,8 @@
     "noAgentNeeded": "Aucun agent requis",
     "noMatches": "Aucun modèle ne correspond à cette recherche. Essayez un autre terme ou effacez le filtre de catégorie.",
     "searchPlaceholder": "Rechercher des modèles",
-    "stepsCount": "{count} étapes"
+    "stepsCount": "{count} étapes",
+    "useCasesLinkText": "Ou installez un cas d'usage prêt à exécuter avec des données d'exemple."
   },
   "workflowTemplates": {
     "categoryEcommerceRetail": "E-commerce & vente au détail",
@@ -36318,5 +36319,23 @@
     "unpin": "Unpin",
     "pinned": "Pinned",
     "event_UNPINNED": "Unpinned"
+  },
+  "useCases": {
+    "eyebrow": "Cas d'usage",
+    "title": "Cas d'usage prêts à exécuter",
+    "subtitle": "Installez-en un, puis exécutez-le avec des données d'exemple. Rien n'est envoyé, payé ni exécuté : les résultats attendent votre relecture.",
+    "loading": "Chargement des cas d'usage",
+    "install": "Installer",
+    "installing": "Installation",
+    "installed": "Installé dans votre espace de travail.",
+    "openWorkflow": "Ouvrir le workflow",
+    "sampleLabel": "Données d'exemple",
+    "run": "Exécuter avec cet exemple",
+    "running": "Démarrage",
+    "viewRun": "Suivre l'exécution",
+    "approvals": "Ouvrir les approbations",
+    "errLoad": "Impossible de charger les cas d'usage.",
+    "errAction": "Cela n'a pas fonctionné. Réessayez.",
+    "listedAs": "Retour aux modèles de workflow"
   }
 }

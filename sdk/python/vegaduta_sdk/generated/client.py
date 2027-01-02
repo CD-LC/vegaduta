@@ -12150,6 +12150,27 @@ class TwilioWebhookApi:
         return self._http.request("POST", "/webhook/twilio/whatsapp", response="text")
 
 
+class UseCaseApi:
+    def __init__(self, http: HttpClient) -> None:
+        self._http = http
+
+    def list(self) -> m.UseCaseController_UseCaseList:
+        """List.
+
+        GET /api/use-cases
+        """
+        return self._http.request("GET", "/api/use-cases")
+
+    def install(self, id: str, *, idempotency_key: Optional[str] = None) -> m.UseCaseService_Installed:
+        """Install.
+
+        POST /api/use-cases/{id}/install
+
+        Requires PERM_MANAGE_AGENTS (or the tenant-admin role).
+        """
+        return self._http.request("POST", f"/api/use-cases/{quote_path(id)}/install", headers={"Idempotency-Key": idempotency_key})
+
+
 class UserAdminApi:
     def __init__(self, http: HttpClient) -> None:
         self._http = http
@@ -13961,6 +13982,7 @@ class VegadutaClient:
         self.twilio_status_callback = TwilioStatusCallbackApi(self.http)
         self.twilio_voice_webhook = TwilioVoiceWebhookApi(self.http)
         self.twilio_webhook = TwilioWebhookApi(self.http)
+        self.use_case = UseCaseApi(self.http)
         self.user_admin = UserAdminApi(self.http)
         self.user_memory = UserMemoryApi(self.http)
         self.user_memory_provenance = UserMemoryProvenanceApi(self.http)
