@@ -18,9 +18,9 @@ import org.springframework.transaction.annotation.Transactional;
  *       either direction (an admin can both tighten and loosen the default).
  *   <li>Otherwise, a small hardcoded set of default-sensitive patterns - any outbound channel send,
  *       any bulk campaign send, any delete, and any code-intel workspace run/apply (arbitrary
- *       command execution or arbitrary file writes) - requires approval out of the box, so a
- *       brand-new channel adapter (or a brand-new consequential tool like code-intel's) is gated by
- *       default even before anyone configures anything for it.
+ *       command execution or arbitrary file writes), and every workflow Approval step - requires
+ *       approval out of the box, so a brand-new channel adapter (or a brand-new consequential tool
+ *       like code-intel's) is gated by default even before anyone configures anything for it.
  *   <li>Anything else defaults to not requiring approval (reads, internal lookups, non-destructive
  *       config changes).
  * </ol>
@@ -88,7 +88,11 @@ public class ApprovalPolicyService {
                     // ungated proposal would let a watcher schedule launch real work on
                     // its own say-so. An explicit ApprovalPolicyOverride can still
                     // loosen it for a tenant that trusts its sentinels.
-                    "agent.proposal"
+                    "agent.proposal",
+                    // A workflow Approval step exists to stop for a person. Without this row
+                    // it would pass through on its own. An explicit override can still loosen it
+                    // for a workspace that wants unattended runs.
+                    "workflow.node.approval"
                     // Live Vision: "camera.capture.start" is deliberately
                     // NOT in this default list. Unlike the codeintel rows above (an
                     // agent acting on the world), a WATCH/LIVE vision session is the

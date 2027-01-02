@@ -42,7 +42,6 @@ export { useTour } from "./tour/context";
 // useTour() in ./tour/context; arming, the hosted-model check and the reopen
 // hint are hooks beside them.
 
-
 export function TourProvider({ children }: { children: React.ReactNode }) {
   const [status, setStatus] = useState<TourStatus>("idle");
   const [stepIndex, setStepIndex] = useState(0);
@@ -81,7 +80,13 @@ export function TourProvider({ children }: { children: React.ReactNode }) {
   // every marketing page. useContext resolves to `null` there, which is
   // exactly "no session" — and a visitor with no session never reaches the
   // nav rail, so the tour never arms for them anyway.
-  const auth = useContext(AuthContext) as { isAdmin?: boolean; isPlatformAdmin?: boolean } | null;
+  const auth = useContext(AuthContext) as {
+    isAdmin?: boolean;
+    isPlatformAdmin?: boolean;
+    username?: string | null;
+  } | null;
+  // /help and /features draw the console shell for signed-out visitors too, under a context whose username is null.
+  const signedOut = auth !== null && auth.username === null;
   const isAdmin = !!auth?.isAdmin;
   const isPlatformAdmin = !!auth?.isPlatformAdmin;
 
@@ -243,6 +248,7 @@ export function TourProvider({ children }: { children: React.ReactNode }) {
   const hostedModelAvailable = useHostedModelAvailable(status, access.audience);
 
   useTourArming({
+    signedOut,
     statusRef,
     courtOpenRef,
     courtRunRef,
@@ -584,4 +590,3 @@ export function TourProvider({ children }: { children: React.ReactNode }) {
     </TourContext.Provider>
   );
 }
-

@@ -234,7 +234,7 @@
    * highlight on tilting cards, and two ultra-low-alpha aurora hues for the
    * shell's ambient background. Both aurora hues derive from the LIVE accent
    * tokens via color-mix, so a tenant switching accent (ThemePicker /
-   * WeatherThemeEngine) recolours the ambience for free. Alphas are kept low
+   * ThemePicker) recolours the ambience for free. Alphas are kept low
    * enough that no text ever sits on a meaningfully tinted surface - the
    * AA-verified ladder above stays the real contrast substrate. */
   --shadow-card: 0 1px 2px rgba(10, 12, 18, 0.06), 0 8px 24px -12px rgba(10, 12, 18, 0.1);
@@ -391,7 +391,7 @@
    * are new. These are the LIGHT-mode values - a bright, high-contrast HUD
    * rather than a dark glass panel, since "the background animation should
    * be seen properly in light as well as dark" and the console's default
-   * theme is light during local daytime (see WeatherThemeEngine.js) - the
+   * theme is light by default - the
    * instrumentation look has to hold up in both, not just at night. */
   --hud-cyan: #0a7c96;
   --hud-violet: #5643e6;

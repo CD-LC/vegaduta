@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState, type RefObject } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type RefObject } from "react";
 import { useRouter } from "next/navigation";
 
 /**
@@ -42,7 +42,9 @@ export function useDirtyWatch(ref: RefObject<HTMLElement | null>, onChange?: (di
 export function useLinkGuard(dirty: boolean): { pendingHref: string | null; stay: () => void; leave: () => void } {
   const router = useRouter();
   const [pendingHref, setPendingHref] = useState<string | null>(null);
-  useEffect(() => {
+  // Layout effect: the guard has to be listening by the time the "unsaved changes" notice is on screen. A passive
+  // effect runs later, and a click in between left the page without asking.
+  useLayoutEffect(() => {
     if (!dirty) {
       setPendingHref(null);
       return undefined;

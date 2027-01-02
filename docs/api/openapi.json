@@ -951,6 +951,9 @@
       "name": "TwilioWebhook"
     },
     {
+      "name": "UseCase"
+    },
+    {
       "name": "UserAdmin"
     },
     {
@@ -83133,6 +83136,116 @@
         ]
       }
     },
+    "/api/use-cases": {
+      "get": {
+        "tags": [
+          "UseCase"
+        ],
+        "summary": "List",
+        "operationId": "UseCaseController_list",
+        "responses": {
+          "200": {
+            "description": "Successful response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UseCaseController_UseCaseList"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalServerError"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "tenantApiKey": []
+          }
+        ]
+      }
+    },
+    "/api/use-cases/{id}/install": {
+      "post": {
+        "tags": [
+          "UseCase"
+        ],
+        "summary": "Install",
+        "operationId": "UseCaseController_install",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/IdempotencyKey"
+          }
+        ],
+        "x-permissions": {
+          "anyOf": [
+            "PERM_MANAGE_AGENTS"
+          ]
+        },
+        "x-roles": [
+          "tenant-admin"
+        ],
+        "description": "Requires PERM_MANAGE_AGENTS (or the tenant-admin role).",
+        "responses": {
+          "200": {
+            "description": "Successful response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UseCaseService_Installed"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "422": {
+            "$ref": "#/components/responses/UnprocessableEntity"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalServerError"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "tenantApiKey": []
+          }
+        ]
+      }
+    },
     "/api/videogen/generate": {
       "post": {
         "tags": [
@@ -128966,6 +129079,70 @@
         },
         "required": [
           "phoneNumber"
+        ]
+      },
+      "UseCaseController_UseCaseList": {
+        "type": "object",
+        "properties": {
+          "useCases": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/UseCaseController_UseCaseSummary"
+            }
+          }
+        }
+      },
+      "UseCaseController_UseCaseSummary": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "summary": {
+            "type": "string"
+          },
+          "disclaimer": {
+            "type": "string"
+          },
+          "samples": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/UseCasePack_Sample"
+            }
+          }
+        }
+      },
+      "UseCasePack_Sample": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "input": {
+            "type": "string"
+          }
+        }
+      },
+      "UseCaseService_Installed": {
+        "type": "object",
+        "properties": {
+          "workflowId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "alreadyInstalled": {
+            "type": "boolean",
+            "default": false
+          }
+        },
+        "required": [
+          "alreadyInstalled"
         ]
       },
       "UserMemoryController_BlockView": {

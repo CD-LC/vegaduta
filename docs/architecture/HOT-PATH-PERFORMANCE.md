@@ -501,6 +501,10 @@ mvn -P it -pl app -am verify -Dtest=NONE -Dsurefire.failIfNoSpecifiedTests=false
 It needs Docker. It prints a `HOTPATH-BUDGET` line with the current numbers. When you cache another lookup,
 lower `BUDGET_CONNECTIONS` and `BUDGET_STATEMENTS` in the test in the same change.
 
+The 10 s caches a warm turn reads through are pinned to 30 s in the test. Their periodic refresh is one read per pod
+per TTL, not a per-turn query, and would otherwise land inside a measured turn on a slow machine. If you add such
+a cache, pin it there too instead of raising the budget.
+
 ## 7. Analysis only: why some replies are buffered whole (`bufferForGenerationSafety`)
 
 Nothing in this section is implemented. It records what the code does today and what a safe narrowing would have
