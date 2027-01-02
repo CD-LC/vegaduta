@@ -61,9 +61,8 @@ test.describe("Providers, agents, and chat", () => {
     page,
     request,
   }) => {
-    // One line on purpose: skip-expiry.sh reads expires: from the test.fixme( line.
     // prettier-ignore
-    test.fixme(true, "The workbench create-gate bug this covered is fixed (web/app/lib/providerGate.ts reads the server's pool availability), but this journey has not been re-run against a live stack. Un-skip after running it. expires:2027-02-01");
+    test.fixme(true, "RE-DIAGNOSED 2026-09-17, and the original description is now out of date: AgentWorkbench.tsx:601 no longer ignores the hosted pool outright - it gates on `!onPlatformLlm && activeProviders.length === 0`, and :738 defines `onPlatformLlm = isFreePlan || tenantUsePlatformLlm`. So a FREE tenant is fine. What is still broken is the COMPLIMENTARY-GRANT case: every signup now gets 3 months of UNLIMITED (TenantProvisioningRecorder:106-108), so tenantPlan !== 'FREE' and usePlatformLlm is false, making onPlatformLlm false and blocking agent creation for the first 3 months - even though core serves them, since TenantLimitsServiceImpl#usesPlatformPool (:108-120) returns true for a live comp grant. bf266108 fixed exactly this gap in the backend and the frontend was not updated with it. Fix: drive the gate off the authoritative usesPlatformPool flag already returned by /usage-quota (web/app/lib/api.ts:338) instead of re-deriving it. web scope owns AgentWorkbench.tsx. Extended 2027-01-02 without re-diagnosis, to unblock CI; re-check the gate before re-enabling. expires:2027-01-31");
 
     const tenant = await signupTenant(request);
     const consoleUser = await createConsoleUser(request, tenant);
