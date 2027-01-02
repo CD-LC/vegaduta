@@ -148,6 +148,29 @@ function clearLegacyTokenCache(): void {
 }
 
 let initPromise: Promise<any> | null = null;
+
+// Instances login() initialised only so it could redirect (no session check).
+// keycloak-js allows one init() per instance, so init() swaps such an instance
+// for a fresh one before running its own check.
+const initialisedForLogin = new WeakMap<object, Promise<unknown>>();
+
+// How long login() waits for an init() that is already running. Longer than
+// messageReceiveTimeout below; capped because keycloak-js puts no timeout on the
+// silent-check iframe itself.
+const LOGIN_INIT_WAIT_MS = 5000;
+
+// keycloak-js initialisation for a redirect: either the init() already running,
+// or a bare one that sends nothing to Keycloak.
+function initForLogin(kc: { init(options: Record<string, unknown>): unknown }): Promise<unknown> {
+  if (initPromise !== null) return initPromise;
+  let ready = initialisedForLogin.get(kc);
+  if (ready === undefined) {
+    ready = Promise.resolve(kc.init({ pkceMethod: "S256", checkLoginIframe: false }));
+    initialisedForLogin.set(kc, ready);
+  }
+  return ready;
+}
+
 function init(): Promise<any> {
   if (typeof window === "undefined") return Promise.resolve(null);
   if (!isKeycloakLoaded()) {
@@ -162,7 +185,11 @@ function init(): Promise<any> {
     }
     return initPromise;
   }
-  const kc = getKeycloak();
+  let kc = getKeycloak();
+  if (kc && initPromise === null && initialisedForLogin.has(kc)) {
+    resetKeycloakInstance();
+    kc = getKeycloak();
+  }
   if (!kc) return Promise.resolve(null);
   // `=== null`, not `!initPromise`: the variable is only ever null or a
   // Promise, so the two are identical - but the explicit form is what
@@ -270,35 +297,16 @@ function retryInit(): Promise<any> {
 // into Keycloak's own hosted login form - without this app ever seeing or
 // handling their password itself.
 //
-// Async, and awaits init() first - not just a defensive nicety. keycloak-js's
-// own login() reads internal state (the realm's discovered endpoints, PKCE
-// config, etc.) that only gets populated by init(). Every OTHER caller of
-// login() lives on a route AuthProvider treats as private, so by the time a
-// person can click anything there, AuthProvider's own effect has already
-// awaited auth.init(). SignInPanel.js is the one caller that does NOT have
-// that guarantee: AuthProvider explicitly skips calling init() at all on
-// /signup (it's a public route with no session to check - see
-// AuthProvider.js's isPublicRoute branch), so getKeycloak() there was
-// constructing a brand-new, never-initialized Keycloak instance and handing
-// it straight to kc.login(opts) - which crashed inside keycloak-js itself
-// ("Cannot read properties of undefined (reading 'login')") because init()
-// had never run. init() is memoized (initPromise above), so calling it here
-// is a safe no-op on every route where AuthProvider already called it, and
-// is the missing piece specifically on /signup.
+// Async because keycloak-js must be initialised before kc.login(): it reads the
+// endpoint and PKCE config that init() sets up, and /signup never calls init()
+// itself (AuthProvider skips public routes).
 //
-// The await is wrapped in try/catch - deliberately swallowing a rejection
-// here, not just tidiness. init()'s returned promise covers keycloak-js's
-// full check-sso lifecycle (an iframe round-trip against the Keycloak
-// server to see if a session already exists), which can fail for reasons
-// that have nothing to do with whether login() itself will work - the
-// iframe timing out, the Keycloak server being briefly unreachable, etc.
-// The part login() actually depends on (realm/endpoint URLs) is set up
-// synchronously the moment kc.init() is called, before that promise even
-// settles - so a failed check-sso shouldn't block or crash this cosmetic
-// "sign in" button. Without this try/catch, a rejected init() surfaced as
-// an unhandled promise rejection (Next's dev overlay showed it as a bare
-// "Runtime Error: undefined" since keycloak-js rejects with a plain object,
-// not an Error, so there's no .message to display).
+// That initialisation must NOT run check-sso. The silent check is a second
+// authorization request, in a hidden iframe; if it is still running when the
+// browser leaves for the sign-in page, Keycloak's answer to it can replace the
+// AUTH_SESSION_ID cookie that page was just given. The password submit then
+// fails with "Your login attempt timed out" (expired_code), which happened on
+// the first sign-in after signup against a freshly started, slow Keycloak.
 async function login(opts?: Record<string, unknown>): Promise<void> {
   if (isLocalAuth()) {
     // No redirect to an identity provider: the local sign-in page is part of this app.
@@ -312,19 +320,10 @@ async function login(opts?: Record<string, unknown>): Promise<void> {
   }
   const kc = getKeycloak();
   if (!kc) return;
-  // Fire init() so keycloak-js populates the realm/endpoint URLs kc.login()
-  // needs - but do NOT block the redirect on check-sso's full lifecycle. That
-  // lifecycle includes a hidden third-party-cookie probe iframe against
-  // Keycloak which, behind cookie partitioning (and especially over the
-  // staging tunnel, where Keycloak is a cross-site origin), routinely
-  // hangs for ~10s until it times out. Awaiting it made clicking "Sign in"
-  // look broken - nothing visibly happened for ten seconds before the page
-  // finally navigated. The endpoints kc.login() actually reads are set up
-  // SYNCHRONOUSLY the moment kc.init() is called (see the block comment
-  // above), so racing init() against a short cap lets us redirect promptly
-  // while still giving a fast check-sso (local dev) time to resolve first.
+  // A failed initialisation does not block the redirect: the endpoints
+  // kc.login() reads are set up before anything that can fail.
   try {
-    await Promise.race([init(), new Promise((resolve) => setTimeout(resolve, 800))]);
+    await Promise.race([initForLogin(kc), new Promise((resolve) => setTimeout(resolve, LOGIN_INIT_WAIT_MS))]);
   } catch {
     // Non-fatal - see comment above.
   }

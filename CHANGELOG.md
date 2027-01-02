@@ -67,6 +67,10 @@ Release notes on GitHub are generated from the section for each version.
 - **code-intel: offline heuristic security scan.** New `GET /repos/{repo_id}/security-scan` and read-only MCP tool `security_scan` report hard-coded secrets (always redacted), dangerous sinks in Python/JS/TS/Java (command exec, eval, unsafe deserialization, SQL string building, weak crypto, disabled TLS verification) and a normalized dependency inventory (requirements, package.json/lock, pom.xml, go.mod). Deterministic, no network or LLM, tenant-scoped like the other analyses. It is a regex/entropy heuristic, not a replacement for CodeQL/gitleaks/Trivy, and does no CVE matching (an advisory-provider hook is provided for callers).
 - Release signing for the Setup app: the macOS `.dmg` (and a new `.pkg`) can be Developer ID signed, notarized and stapled, and the Windows `.exe` Authenticode-signed, by `release.yml` when the signing secrets are set. With none set the release builds what it built before. See `docs/maintainers/release-signing.md`.
 ### Fixed
+- The first sign-in after signup could fail with "Your login attempt timed out" on a freshly started, slow
+  stack. The sign-in button started a background session check (`check-sso`) and left for Keycloak while it was
+  still running; its answer could replace the cookie the sign-in page had just been given. The button no longer
+  starts that check, and waits (up to 5 s) for one already running.
 - web: removed data claims the code does not support ("stays in your region", "full" export and erasure, in-product news opt-out, AI providers "under contract") and added rights, recipients, transfer, children, breach and grievance sections to the privacy policy.
 - On phones, a page title with no intro line under it (such as /help when signed out) is no longer pushed to the right.
 - The public pages' header no longer overlaps the logo with its links on windows narrower than 1280 px.
