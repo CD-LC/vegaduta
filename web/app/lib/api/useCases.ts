@@ -11,6 +11,7 @@ export type UseCase = {
   summary: string;
   disclaimer: string;
   samples: UseCaseSample[];
+  installedWorkflowId?: string | null;
 };
 
 export type UseCaseInstall = { workflowId: string; alreadyInstalled: boolean };

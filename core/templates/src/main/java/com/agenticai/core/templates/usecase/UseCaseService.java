@@ -125,6 +125,27 @@ public class UseCaseService {
         return new Installed(workflowId, false);
     }
 
+    /**
+     * Pack id to workflow id for the packs already installed here, matched by name as {@link
+     * #install} does. A draft is a half-done install, so it is left out and can be installed again.
+     */
+    public Map<String, UUID> installedWorkflows() {
+        Map<String, UUID> byName = new LinkedHashMap<>();
+        for (WorkflowDefinition workflow : workflowService.listAll()) {
+            if (workflow.getStatus() != WorkflowStatus.DRAFT) {
+                byName.putIfAbsent(workflow.getName(), workflow.getId());
+            }
+        }
+        Map<String, UUID> installed = new LinkedHashMap<>();
+        for (UseCasePack pack : catalog.all()) {
+            UUID id = byName.get(pack.workflow().name());
+            if (id != null) {
+                installed.put(pack.id(), id);
+            }
+        }
+        return installed;
+    }
+
     WorkflowGraphDto graphOf(UseCasePack pack, Map<String, String> placeholders) {
         ObjectNode graph = objectMapper.createObjectNode();
         graph.set("nodes", pack.workflow().nodes());

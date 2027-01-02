@@ -55,6 +55,16 @@ describe("/use-cases", () => {
     expect(api.runWorkflow).toHaveBeenCalledWith("wf-1", "log B", "", expect.any(String), true);
   });
 
+  it("offers to run, not install, a pack that is already installed", async () => {
+    const { useCases } = await api.listUseCases();
+    api.listUseCases.mockResolvedValue({ useCases: [{ ...useCases[0], installedWorkflowId: "wf-9" }] });
+    render(<UseCasesPage />);
+    fireEvent.click(await screen.findByRole("button", { name: "Run with this sample" }));
+    await waitFor(() => expect(router.push).toHaveBeenCalledWith("/workflows/wf-9/runs/run-1"));
+    expect(screen.queryByRole("button", { name: "Install" })).toBeNull();
+    expect(api.installUseCase).not.toHaveBeenCalled();
+  });
+
   it("says why an install failed", async () => {
     api.installUseCase.mockRejectedValue(new Error("Your plan allows up to 3 agents."));
     render(<UseCasesPage />);

@@ -15,6 +15,7 @@ import com.agenticai.core.agents.turn.TurnContext;
 import com.agenticai.core.agents.turn.cache.LlmResponseCacheService;
 import com.agenticai.core.agents.turn.quality.QueryComplexityClassifier;
 import com.agenticai.core.guardrails.taint.SenderTrust;
+import com.agenticai.core.providers.ProviderName;
 import com.agenticai.core.security.TenantContext;
 import com.agenticai.core.workflow.WorkflowNodeExecutor.NodeExecutionResult;
 import com.agenticai.core.workflow.dto.WorkflowNodeDto;
@@ -110,13 +111,17 @@ class AgentNodeHandler implements NodeHandler {
 
         try {
             AgentResponse agent = agentService.get(agentId);
+            // A hosted-pool agent's stored model name is never used: the platform picks the model
+            // when the turn runs, so naming the stored one here would be wrong.
+            String model =
+                    agent.providerName() == ProviderName.PLATFORM_HOSTED
+                            ? "chosen by the platform at run time"
+                            : agent.providerName() + "/" + agent.model();
             logLines.add(
                     "Agent: \""
                             + agent.name()
                             + "\" - model "
-                            + agent.providerName()
-                            + "/"
-                            + agent.model()
+                            + model
                             + " (temperature "
                             + agent.temperature()
                             + ", max "

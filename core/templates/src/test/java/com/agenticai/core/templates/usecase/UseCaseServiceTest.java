@@ -10,7 +10,9 @@ import com.agenticai.core.agents.core.AgentService;
 import com.agenticai.core.audit.AuditLogService;
 import com.agenticai.core.knowledge.FeatureUnavailableException;
 import com.agenticai.core.templates.TemplateSnapshotService;
+import com.agenticai.core.workflow.WorkflowDefinition;
 import com.agenticai.core.workflow.WorkflowService;
+import com.agenticai.core.workflow.WorkflowStatus;
 import com.agenticai.core.workflow.dto.WorkflowGraphDto;
 import com.agenticai.core.workflow.dto.WorkflowNodeDto;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -64,12 +66,16 @@ class UseCaseServiceTest {
                     graph.nodes().stream().map(WorkflowNodeDto::id).collect(Collectors.toSet());
             assertThat(graph.edges())
                     .allSatisfy(e -> assertThat(nodeIds).contains(e.source(), e.target()));
-            // Only reviewable results: no email/chat output, no tool, HTTP or code node.
+            // Only reviewable results: no email/chat output, no tool or HTTP node, and a transform
+            // node only to tidy text.
             assertThat(graph.nodes())
                     .noneMatch(
                             n ->
-                                    List.of("tool", "http", "code", "bulk_email", "device_control")
+                                    List.of("tool", "http", "bulk_email", "device_control")
                                             .contains(n.type()));
+            assertThat(graph.nodes())
+                    .filteredOn(n -> n.type().equals("code"))
+                    .allMatch(n -> "regex_replace".equals(n.config().get("operation")));
             assertThat(graph.nodes())
                     .filteredOn(n -> n.type().equals("output"))
                     .allMatch(n -> "log".equals(n.config().get("channel")));
@@ -81,6 +87,24 @@ class UseCaseServiceTest {
             assertThat(pack.samples()).as(pack.id()).isNotEmpty();
             assertThat(pack.disclaimer()).contains("fictional");
         }
+    }
+
+    @Test
+    void reportsInstalledPacksByWorkflowNameAndIgnoresDrafts() {
+        var lead = catalog.find("lead-qualification").orElseThrow();
+        var triage = catalog.find("incident-triage").orElseThrow();
+        UUID leadId = UUID.randomUUID();
+        var active = mock(WorkflowDefinition.class);
+        when(active.getId()).thenReturn(leadId);
+        when(active.getName()).thenReturn(lead.workflow().name());
+        when(active.getStatus()).thenReturn(WorkflowStatus.ACTIVE);
+        var draft = mock(WorkflowDefinition.class);
+        when(draft.getName()).thenReturn(triage.workflow().name());
+        when(draft.getStatus()).thenReturn(WorkflowStatus.DRAFT);
+        when(workflows.listAll()).thenReturn(List.of(active, draft));
+
+        assertThat(service.installedWorkflows())
+                .containsExactly(Map.entry("lead-qualification", leadId));
     }
 
     @Test

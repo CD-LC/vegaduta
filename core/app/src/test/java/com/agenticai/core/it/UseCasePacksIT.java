@@ -109,6 +109,10 @@ class UseCasePacksIT extends AbstractContextIT {
         if (REAL_URL == null) {
             assertThat(answered.approvals()).isZero();
             assertThat(answered.trace()).contains("Draft reply (not sent)", "warranty.md");
+            assertThat(
+                            answered.trace()
+                                    .substring(answered.trace().indexOf("Draft reply (not sent)")))
+                    .doesNotContain("CAN_ANSWER");
             assertThat(escalated.approvals()).isOne();
             assertThat(escalated.trace()).contains("Escalation note (not sent)");
         }

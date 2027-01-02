@@ -10975,6 +10975,7 @@ class UseCaseController_UseCaseSummary(TypedDict, total=False):
     summary: str
     disclaimer: str
     samples: List[UseCasePack_Sample]
+    installedWorkflowId: str
 
 
 class UseCasePack_Sample(TypedDict, total=False):
