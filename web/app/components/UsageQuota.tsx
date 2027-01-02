@@ -6,6 +6,7 @@ import { Gauge, Sparkles, X } from "lucide-react";
 import { api, type TenantUsageQuotaResponse } from "../lib/api";
 import { useTranslations } from "../lib/i18n";
 import { isBillingEnabled } from "../lib/billing-flag";
+import { isServedHref } from "../lib/siteMode";
 import { visibleInterval } from "../lib/visibleInterval";
 
 // Visible usage meter (item B3, docs/PRICING-MONETIZATION-AUDIT-2026-07-31.md
@@ -114,7 +115,8 @@ export function usageLevel(fraction: number): UsageLevel {
 
 /** Where "upgrade" goes for this user - the billing screen for whoever holds MANAGE_BILLING (the Button default upgradeHref), the plans/features comparison for everyone else (/admin/billing hard-redirects callers without the scope). */
 export function upgradeHrefFor(canManageBilling: boolean): string {
-  return canManageBilling ? "/admin/billing" : "/features";
+  if (canManageBilling) return "/admin/billing";
+  return isServedHref("/features") ? "/features" : "/usage";
 }
 
 /**

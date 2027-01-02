@@ -19,12 +19,6 @@ import BrandText from "./BrandText";
 import { setLanguagePromptPending } from "../lib/firstRunGate";
 
 const STORAGE_KEY = "agentic_language_choice_seen_v1";
-// CORS-open IP-geo (same provider WeatherThemeEngine uses since 2026-07-28 -
-// ipapi.co started CORS-blocking this origin, logging a browser console error
-// on every load even though the catch handled it). Only a fallback here: the
-// CF-IPCountry header via useGeo() is preferred and normally answers first.
-const GEO_URL = "https://get.geojs.io/v1/ip/geo.json";
-
 // Elements a keyboard user can land on while tabbing inside the dialog - same
 // selector/trap pattern as UpgradePrompt.tsx, used both to pick the initial
 // focus target and to wrap Tab/Shift+Tab so focus can't escape into the page
@@ -100,13 +94,20 @@ const COUNTRY_LANGUAGES: Record<string, string[]> = {
 
 const LOCALE_BY_CODE = new Map(SUPPORTED_LOCALES.map((l) => [l.code, l]));
 
+/** Region of the first browser language that names one, e.g. "en-IN" -> "IN". */
+function browserRegion(): string | null {
+  for (const tag of navigator.languages ?? [navigator.language]) {
+    const region = /^[a-z]{2,3}(?:-[a-z]{4})?-([a-z]{2})(?:-|$)/i.exec(tag ?? "")?.[1];
+    if (region) return region.toUpperCase();
+  }
+  return null;
+}
+
 /**
  * First-visit "choose your language" prompt, shown once (localStorage flag,
  * same pattern as OnboardingTour's STORAGE_KEY - a pure client preference,
- * no reason to sync across devices). IP-based country lookup reuses the
- * exact ipapi.co/json/ endpoint WeatherThemeEngine.js already calls for its
- * own IP geolocation - no navigator.geolocation permission prompt, same
- * "coarse and silent" trade-off that component's own comment explains.
+ * no reason to sync across devices). The country comes from the CDN header
+ * when there is one, else from the browser's language region.
  *
  * Renders nothing at all when the visitor's country isn't in
  * COUNTRY_LANGUAGES, or only maps to English - there's no real choice to
@@ -114,17 +115,13 @@ const LOCALE_BY_CODE = new Map(SUPPORTED_LOCALES.map((l) => [l.code, l]));
  *
  * `onDone` fires once this prompt has resolved either way (nothing to show,
  * or the person picked/dismissed it) - optional, for a parent that wants to
- * know when it has settled. It used to also gate OnboardingTour's first-visit
- * auto-open (so the two modals never appeared stacked back-to-back); that
- * auto-open was removed instead (UX audit - see OnboardingTour.tsx's own
- * comment), so this is the only Day-1 auto-shown modal now and nothing needs
- * to wait on it anymore.
+ * know when it has settled.
  */
 export default function LanguageChoicePrompt({ onDone = undefined }: { onDone?: () => void } = {}) {
   const t = useTranslations("languageChoicePrompt");
   const router = useRouter();
   // Country resolved server-side from Cloudflare's CF-IPCountry header (see
-  // lib/geo.tsx) - preferred over the third-party ipapi.co lookup below.
+  // lib/geo.tsx) - preferred over the browser-language region below.
   const { country: geoCountry } = useGeo();
   const [mounted, setMounted] = useState(false);
   const [options, setOptions] = useState<LocaleDef[] | null>(null);
@@ -214,33 +211,13 @@ export default function LanguageChoicePrompt({ onDone = undefined }: { onDone?: 
     setLanguagePromptPending(true);
 
     async function run() {
-      // Prefer the country Cloudflare already told us (CF-IPCountry, read
-      // server-side in RootLayout and carried down via GeoProvider). The
-      // ipapi.co call below is now only a fallback for deployments not behind
-      // Cloudflare: it is a cross-origin request to a third party that is
-      // CORS-blocked (and rate-limited) in this deployment, and even though the
-      // catch handles it, the BROWSER still logs an uncaught network error on
-      // every single page load - which is exactly what the E2E console-error
-      // trap caught. Using the header we already have removes that noise, one
-      // network round-trip, and a third-party dependency on the critical path.
+      // Prefer the country the CDN already told us (CF-IPCountry, read server-side
+      // in RootLayout and carried down via GeoProvider).
       let country: string | null = geoCountry ? geoCountry.toUpperCase() : null;
-
-      if (!country) {
-        let geo;
-        try {
-          const res = await fetch(GEO_URL);
-          if (!res.ok) {
-            finish();
-            return;
-          }
-          geo = await res.json();
-        } catch {
-          finish();
-          return; // offline, blocked, or rate-limited - nothing to ask, move on
-        }
-        if (cancelled) return;
-        country = geo?.country_code ? geo.country_code.toUpperCase() : null;
-      }
+      // Not behind a CDN that says which country this is: use the region of the
+      // browser's own language list ("en-IN" -> IN). No IP lookup, so nothing
+      // about the visitor is sent to a third party.
+      if (!country) country = browserRegion();
       const codes = country ? COUNTRY_LANGUAGES[country] : null;
       const resolved = (codes || [])
         .map((c: string) => LOCALE_BY_CODE.get(c))
@@ -255,9 +232,6 @@ export default function LanguageChoicePrompt({ onDone = undefined }: { onDone?: 
       }
     }
 
-    // `void`: run() owns its own errors (the geo lookup is best-effort and
-    // falls through to finish()), so there is nothing for a caller to await
-    // or handle - marking it ignored rather than leaving it floating.
     void run();
     return () => {
       cancelled = true;

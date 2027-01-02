@@ -13,6 +13,7 @@ import { Loader2, Sparkles } from "lucide-react";
 import Link from "next/link";
 import TrialOfferButton from "../../TrialOfferButton";
 import { isBillingEnabled } from "../../../lib/billing-flag";
+import { isServedHref } from "../../../lib/siteMode";
 import { Button } from "../../ui/button";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "../../ui/tabs";
 import { ChannelHealthCard, ConnectedCard, InspectorHead, LabeledInput, TestSendCard } from "../ChannelInspectorCards";
@@ -87,7 +88,7 @@ export function WhatsAppInspector({ ctx }: { ctx: ChannelCtx }) {
             </div>
             <div className="mt-3 flex flex-wrap items-center gap-2">
               <TrialOfferButton trigger="whatsapp-gate" onGranted={refreshEntitlements} />
-              {isBillingEnabled() && (
+              {isBillingEnabled() && isServedHref("/features") && (
                 <Button asChild variant="outline" size="sm">
                   <Link href="/features">{t("whatsappGateUpgradeLink")}</Link>
                 </Button>
@@ -98,191 +99,198 @@ export function WhatsAppInspector({ ctx }: { ctx: ChannelCtx }) {
 
         <Tabs value={section} onValueChange={setSection} data-testid="whatsapp-sections">
           <TabsList className="h-auto w-full flex-wrap">
-            <TabsTrigger value="connect" className="flex-none">{tl("tabConnect")}</TabsTrigger>
-            <TabsTrigger value="routing" className="flex-none">{tl("tabRouting")}</TabsTrigger>
-            <TabsTrigger value="compliance" className="flex-none">{tl("tabCompliance")}</TabsTrigger>
+            <TabsTrigger value="connect" className="flex-none">
+              {tl("tabConnect")}
+            </TabsTrigger>
+            <TabsTrigger value="routing" className="flex-none">
+              {tl("tabRouting")}
+            </TabsTrigger>
+            <TabsTrigger value="compliance" className="flex-none">
+              {tl("tabCompliance")}
+            </TabsTrigger>
             {cardsByKey.get("whatsapp")?.state === "CONNECTED" && (
-              <TabsTrigger value="test" className="flex-none">{tl("tabTest")}</TabsTrigger>
+              <TabsTrigger value="test" className="flex-none">
+                {tl("tabTest")}
+              </TabsTrigger>
             )}
           </TabsList>
 
           <TabsContent value="connect" className="space-y-3">
-        <Tabs value={waMethod} onValueChange={setWaMethod}>
-          <TabsList className="h-auto flex-wrap">
-            <TabsTrigger value="meta" className="flex-none">
-              {t("metaCloudApiTab")}
-            </TabsTrigger>
-            <TabsTrigger value="twilio" className="flex-none">
-              {t("twilioTab")}
-            </TabsTrigger>
-          </TabsList>
+            <Tabs value={waMethod} onValueChange={setWaMethod}>
+              <TabsList className="h-auto flex-wrap">
+                <TabsTrigger value="meta" className="flex-none">
+                  {t("metaCloudApiTab")}
+                </TabsTrigger>
+                <TabsTrigger value="twilio" className="flex-none">
+                  {t("twilioTab")}
+                </TabsTrigger>
+              </TabsList>
 
-          <TabsContent value="meta">
-            <form className="space-y-3" onSubmit={handleActivateMeta}>
-              {metaLoaded && metaCredential && metaCredential.status === "ACTIVE" && (
-                <div className="flex items-center justify-between gap-2.5 rounded-lg border border-border bg-muted px-3 py-2.5">
-                  <div className="min-w-0">
-                    <div className="font-mono text-[10px] uppercase tracking-wide text-muted-foreground">
-                      {t("connectedLabel")}
+              <TabsContent value="meta">
+                <form className="space-y-3" onSubmit={handleActivateMeta}>
+                  {metaLoaded && metaCredential && metaCredential.status === "ACTIVE" && (
+                    <div className="flex items-center justify-between gap-2.5 rounded-lg border border-border bg-muted px-3 py-2.5">
+                      <div className="min-w-0">
+                        <div className="font-mono text-[10px] uppercase tracking-wide text-muted-foreground">
+                          {t("connectedLabel")}
+                        </div>
+                        <div className="truncate font-mono text-xs text-foreground">
+                          {metaCredential.displayPhoneNumber || metaCredential.phoneNumberId}
+                        </div>
+                      </div>
+                      <Button
+                        type="button"
+                        variant={confirmDisconnectKey === "meta" ? "destructive" : "outline"}
+                        size="sm"
+                        onClick={() => handleDisconnectClick("meta", handleDisconnectMeta)}
+                        disabled={busy}
+                      >
+                        {confirmDisconnectKey === "meta" ? t("disconnectConfirmButton") : t("disconnectButton")}
+                      </Button>
                     </div>
-                    <div className="truncate font-mono text-xs text-foreground">
-                      {metaCredential.displayPhoneNumber || metaCredential.phoneNumberId}
-                    </div>
-                  </div>
-                  <Button
-                    type="button"
-                    variant={confirmDisconnectKey === "meta" ? "destructive" : "outline"}
-                    size="sm"
-                    onClick={() => handleDisconnectClick("meta", handleDisconnectMeta)}
-                    disabled={busy}
-                  >
-                    {confirmDisconnectKey === "meta" ? t("disconnectConfirmButton") : t("disconnectButton")}
+                  )}
+                  {metaLoaded && metaCredential && metaCredential.status === "DISCONNECTED" && (
+                    <ConnectedCard
+                      label={t("disconnectedLabel")}
+                      value={`${metaCredential.displayPhoneNumber || metaCredential.phoneNumberId}${t("disconnectedReconnectHintShort")}`}
+                    />
+                  )}
+                  <LabeledInput
+                    id="wa-meta-phone"
+                    label={t("phoneNumberIdLabel")}
+                    help={<CredentialHelp {...META_WHATSAPP_GUIDE} />}
+                    value={metaPhoneNumberId}
+                    onChange={(e) => setMetaPhoneNumberId(e.target.value)}
+                  />
+                  <LabeledInput
+                    id="wa-meta-waba"
+                    label={t("wabaIdLabel")}
+                    value={metaWabaId}
+                    onChange={(e) => setMetaWabaId(e.target.value)}
+                  />
+                  <LabeledInput
+                    id="wa-meta-token"
+                    type="password"
+                    label={t("accessTokenLabel")}
+                    value={metaAccessToken}
+                    onChange={(e) => setMetaAccessToken(e.target.value)}
+                  />
+                  <LabeledInput
+                    id="wa-meta-secret"
+                    type="password"
+                    label={t("appSecretLabel")}
+                    value={metaAppSecret}
+                    onChange={(e) => setMetaAppSecret(e.target.value)}
+                  />
+                  <Button type="submit" size="sm" disabled={busy} aria-busy={busy}>
+                    {busy && <Loader2 size={14} className="animate-spin" aria-hidden="true" />}
+                    {metaCredential ? t("replaceButton") : t("connectButton")}
                   </Button>
-                </div>
-              )}
-              {metaLoaded && metaCredential && metaCredential.status === "DISCONNECTED" && (
-                <ConnectedCard
-                  label={t("disconnectedLabel")}
-                  value={`${metaCredential.displayPhoneNumber || metaCredential.phoneNumberId}${t("disconnectedReconnectHintShort")}`}
-                />
-              )}
-              <LabeledInput
-                id="wa-meta-phone"
-                label={t("phoneNumberIdLabel")}
-                help={<CredentialHelp {...META_WHATSAPP_GUIDE} />}
-                value={metaPhoneNumberId}
-                onChange={(e) => setMetaPhoneNumberId(e.target.value)}
-              />
-              <LabeledInput
-                id="wa-meta-waba"
-                label={t("wabaIdLabel")}
-                value={metaWabaId}
-                onChange={(e) => setMetaWabaId(e.target.value)}
-              />
-              <LabeledInput
-                id="wa-meta-token"
-                type="password"
-                label={t("accessTokenLabel")}
-                value={metaAccessToken}
-                onChange={(e) => setMetaAccessToken(e.target.value)}
-              />
-              <LabeledInput
-                id="wa-meta-secret"
-                type="password"
-                label={t("appSecretLabel")}
-                value={metaAppSecret}
-                onChange={(e) => setMetaAppSecret(e.target.value)}
-              />
-              <Button type="submit" size="sm" disabled={busy} aria-busy={busy}>
-                {busy && <Loader2 size={14} className="animate-spin" aria-hidden="true" />}
-                {metaCredential ? t("replaceButton") : t("connectButton")}
-              </Button>
-            </form>
-          </TabsContent>
+                </form>
+              </TabsContent>
 
-          <TabsContent value="twilio">
-            <form className="space-y-3" onSubmit={handleActivateTwilio}>
-              {twilioLoaded && twilioCredential && twilioCredential.status === "ACTIVE" && (
-                <div className="flex items-center justify-between gap-2.5 rounded-lg border border-border bg-muted px-3 py-2.5">
-                  <div className="min-w-0">
-                    <div className="font-mono text-[10px] uppercase tracking-wide text-muted-foreground">
-                      {t("connectedLabel")}
+              <TabsContent value="twilio">
+                <form className="space-y-3" onSubmit={handleActivateTwilio}>
+                  {twilioLoaded && twilioCredential && twilioCredential.status === "ACTIVE" && (
+                    <div className="flex items-center justify-between gap-2.5 rounded-lg border border-border bg-muted px-3 py-2.5">
+                      <div className="min-w-0">
+                        <div className="font-mono text-[10px] uppercase tracking-wide text-muted-foreground">
+                          {t("connectedLabel")}
+                        </div>
+                        <div className="truncate font-mono text-xs text-foreground">{twilioCredential.accountSid}</div>
+                      </div>
+                      <Button
+                        type="button"
+                        variant={confirmDisconnectKey === "twilio" ? "destructive" : "outline"}
+                        size="sm"
+                        onClick={() => handleDisconnectClick("twilio", handleDisconnectTwilio)}
+                        disabled={busy}
+                      >
+                        {confirmDisconnectKey === "twilio" ? t("disconnectConfirmButton") : t("disconnectButton")}
+                      </Button>
                     </div>
-                    <div className="truncate font-mono text-xs text-foreground">{twilioCredential.accountSid}</div>
-                  </div>
-                  <Button
-                    type="button"
-                    variant={confirmDisconnectKey === "twilio" ? "destructive" : "outline"}
-                    size="sm"
-                    onClick={() => handleDisconnectClick("twilio", handleDisconnectTwilio)}
-                    disabled={busy}
-                  >
-                    {confirmDisconnectKey === "twilio" ? t("disconnectConfirmButton") : t("disconnectButton")}
+                  )}
+                  {twilioLoaded && twilioCredential && twilioCredential.status === "DISCONNECTED" && (
+                    <ConnectedCard
+                      label={t("disconnectedLabel")}
+                      value={`${twilioCredential.accountSid}${t("disconnectedReconnectHint")}`}
+                    />
+                  )}
+                  <LabeledInput
+                    id="wa-twilio-sid"
+                    label={t("accountSidLabel")}
+                    value={accountSid}
+                    onChange={(e) => setAccountSid(e.target.value)}
+                  />
+                  <LabeledInput
+                    id="wa-twilio-token"
+                    type="password"
+                    label={t("authTokenLabel")}
+                    help={<CredentialHelp {...TWILIO_AUTH_TOKEN_GUIDE} />}
+                    value={authToken}
+                    onChange={(e) => setAuthToken(e.target.value)}
+                  />
+                  <LabeledInput
+                    id="wa-twilio-from"
+                    label={t("whatsappFromNumberLabel")}
+                    help={<CredentialHelp {...TWILIO_WHATSAPP_NUMBER_GUIDE} />}
+                    placeholder={t("whatsappFromNumberPlaceholder")}
+                    value={waFromNumber}
+                    onChange={(e) => setWaFromNumber(e.target.value)}
+                  />
+                  <Button type="submit" size="sm" disabled={busy}>
+                    {twilioCredential ? t("replaceButton") : t("connectButton")}
                   </Button>
-                </div>
-              )}
-              {twilioLoaded && twilioCredential && twilioCredential.status === "DISCONNECTED" && (
-                <ConnectedCard
-                  label={t("disconnectedLabel")}
-                  value={`${twilioCredential.accountSid}${t("disconnectedReconnectHint")}`}
-                />
-              )}
-              <LabeledInput
-                id="wa-twilio-sid"
-                label={t("accountSidLabel")}
-                value={accountSid}
-                onChange={(e) => setAccountSid(e.target.value)}
-              />
-              <LabeledInput
-                id="wa-twilio-token"
-                type="password"
-                label={t("authTokenLabel")}
-                help={<CredentialHelp {...TWILIO_AUTH_TOKEN_GUIDE} />}
-                value={authToken}
-                onChange={(e) => setAuthToken(e.target.value)}
-              />
-              <LabeledInput
-                id="wa-twilio-from"
-                label={t("whatsappFromNumberLabel")}
-                help={<CredentialHelp {...TWILIO_WHATSAPP_NUMBER_GUIDE} />}
-                placeholder={t("whatsappFromNumberPlaceholder")}
-                value={waFromNumber}
-                onChange={(e) => setWaFromNumber(e.target.value)}
-              />
-              <Button type="submit" size="sm" disabled={busy}>
-                {twilioCredential ? t("replaceButton") : t("connectButton")}
-              </Button>
-            </form>
-          </TabsContent>
-        </Tabs>
+                </form>
+              </TabsContent>
+            </Tabs>
           </TabsContent>
 
           <TabsContent value="routing" className="space-y-3">
-        <TwilioRoutingCards
-          section="routing"
-          agents={agents}
-          whatsappSaved={cardsByKey.get("whatsapp")?.defaultAgentId}
-          smsSaved={cardsByKey.get("sms")?.defaultAgentId}
-          loaded={statusLoaded}
-          busy={busy}
-          setBusy={setBusy}
-          setError={setError}
-          setSuccess={setSuccess}
-          refreshStatus={refreshStatus}
-          t={t}
-        />
+            <TwilioRoutingCards
+              section="routing"
+              agents={agents}
+              whatsappSaved={cardsByKey.get("whatsapp")?.defaultAgentId}
+              smsSaved={cardsByKey.get("sms")?.defaultAgentId}
+              loaded={statusLoaded}
+              busy={busy}
+              setBusy={setBusy}
+              setError={setError}
+              setSuccess={setSuccess}
+              refreshStatus={refreshStatus}
+              t={t}
+            />
           </TabsContent>
 
           <TabsContent value="compliance" className="space-y-3">
-        <TwilioRoutingCards
-          section="compliance"
-          agents={agents}
-          whatsappSaved={cardsByKey.get("whatsapp")?.defaultAgentId}
-          smsSaved={cardsByKey.get("sms")?.defaultAgentId}
-          loaded={statusLoaded}
-          busy={busy}
-          setBusy={setBusy}
-          setError={setError}
-          setSuccess={setSuccess}
-          refreshStatus={refreshStatus}
-          t={t}
-        />
+            <TwilioRoutingCards
+              section="compliance"
+              agents={agents}
+              whatsappSaved={cardsByKey.get("whatsapp")?.defaultAgentId}
+              smsSaved={cardsByKey.get("sms")?.defaultAgentId}
+              loaded={statusLoaded}
+              busy={busy}
+              setBusy={setBusy}
+              setError={setError}
+              setSuccess={setSuccess}
+              refreshStatus={refreshStatus}
+              t={t}
+            />
           </TabsContent>
 
           {cardsByKey.get("whatsapp")?.state === "CONNECTED" && (
             <TabsContent value="test" className="space-y-3">
-        {cardsByKey.get("whatsapp")?.state === "CONNECTED" && <ChannelHealthCard channelKey="whatsapp" t={t} />}
-        {cardsByKey.get("whatsapp")?.state === "CONNECTED" && (
-          <TestSendCard
-            send={(to, body) => api.sendWhatsApp(to, body)}
-            busy={busy}
-            setError={setError}
-            setSuccess={setSuccess}
-            t={t}
-            toPlaceholder={t("testSendToPhonePlaceholder")}
-          />
-        )}
-
+              {cardsByKey.get("whatsapp")?.state === "CONNECTED" && <ChannelHealthCard channelKey="whatsapp" t={t} />}
+              {cardsByKey.get("whatsapp")?.state === "CONNECTED" && (
+                <TestSendCard
+                  send={(to, body) => api.sendWhatsApp(to, body)}
+                  busy={busy}
+                  setError={setError}
+                  setSuccess={setSuccess}
+                  t={t}
+                  toPlaceholder={t("testSendToPhonePlaceholder")}
+                />
+              )}
             </TabsContent>
           )}
         </Tabs>

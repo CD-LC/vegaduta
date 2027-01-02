@@ -8,6 +8,7 @@ import { Alert, AlertTitle, AlertDescription } from "../ui/alert";
 import { Tabs, TabsList, TabsTrigger } from "../ui/tabs";
 import { useTranslations } from "../../lib/i18n";
 import { isBillingEnabled } from "../../lib/billing-flag";
+import { isServedHref } from "../../lib/siteMode";
 
 /**
  * The tools page's status area: the error (with a plan-limit upgrade CTA),
@@ -36,7 +37,7 @@ export function McpPanelNotices({
           <AlertTriangle aria-hidden="true" />
           <AlertDescription>
             {error}
-            {isBillingEnabled() && /upgrade your plan/i.test(String(error)) && (
+            {isBillingEnabled() && isServedHref("/features") && /upgrade your plan/i.test(String(error)) && (
               <>
                 {" "}
                 <Link href="/features" className="font-semibold underline underline-offset-2">

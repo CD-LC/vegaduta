@@ -14365,6 +14365,32 @@ export class TwilioWebhookApi {
   }
 }
 
+export class UseCaseApi {
+  private readonly http: HttpClient;
+
+  constructor(http: HttpClient) {
+    this.http = http;
+  }
+
+  /**
+   * List.
+   * `GET /api/use-cases`
+   */
+  list(options?: CallOptions): Promise<T.UseCaseController_UseCaseList> {
+    return this.http.request<T.UseCaseController_UseCaseList>({ ...options, method: "GET", path: "/api/use-cases" });
+  }
+
+  /**
+   * Install.
+   * `POST /api/use-cases/{id}/install`
+   *
+   * Requires PERM_MANAGE_AGENTS (or the tenant-admin role).
+   */
+  install(id: string, options?: CallOptions<QueryParams, { "Idempotency-Key"?: string }>): Promise<T.UseCaseService_Installed> {
+    return this.http.request<T.UseCaseService_Installed>({ ...options, method: "POST", path: `/api/use-cases/${encodeURIComponent(String(id))}/install` });
+  }
+}
+
 export class UserAdminApi {
   private readonly http: HttpClient;
 
@@ -16443,6 +16469,7 @@ export class VegadutaClient {
   readonly twilioStatusCallback: TwilioStatusCallbackApi;
   readonly twilioVoiceWebhook: TwilioVoiceWebhookApi;
   readonly twilioWebhook: TwilioWebhookApi;
+  readonly useCase: UseCaseApi;
   readonly userAdmin: UserAdminApi;
   readonly userMemory: UserMemoryApi;
   readonly userMemoryProvenance: UserMemoryProvenanceApi;
@@ -16790,6 +16817,7 @@ export class VegadutaClient {
     this.twilioStatusCallback = new TwilioStatusCallbackApi(this.http);
     this.twilioVoiceWebhook = new TwilioVoiceWebhookApi(this.http);
     this.twilioWebhook = new TwilioWebhookApi(this.http);
+    this.useCase = new UseCaseApi(this.http);
     this.userAdmin = new UserAdminApi(this.http);
     this.userMemory = new UserMemoryApi(this.http);
     this.userMemoryProvenance = new UserMemoryProvenanceApi(this.http);
