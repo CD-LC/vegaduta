@@ -6,7 +6,14 @@
 // Nav split: Providers/Agents/Playground used to all live on "/"; each is
 // now its own route (see AppShell.js), so every test here navigates
 // explicitly instead of relying on `consolePage` landing on the right panel.
-const { test, expect, signupTenant, createConsoleUser, loginAndSetPermanentPassword, pickCustomSelect } = require("../fixtures");
+const {
+  test,
+  expect,
+  signupTenant,
+  createConsoleUser,
+  loginAndSetPermanentPassword,
+  pickCustomSelect,
+} = require("../fixtures");
 
 test.describe("Providers, agents, and chat", () => {
   test("an invalid provider API key is rejected with a clear error", async ({ consolePage: page }) => {
@@ -50,7 +57,12 @@ test.describe("Providers, agents, and chat", () => {
   // Same `{ page, request }` + manual signup pattern as the
   // E2E_ANTHROPIC_API_KEY test above, for the same reason (avoid burning a
   // SignupRateLimiter attempt on a run that's going to skip immediately).
-  test("@mvp-acceptance FREE-tier agent creation and chat via the platform-hosted pool (mock-provider in CI)", async ({ page, request }) => {
+  test("@mvp-acceptance FREE-tier agent creation and chat via the platform-hosted pool (mock-provider in CI)", async ({
+    page,
+    request,
+  }) => {
+    // One line on purpose: skip-expiry.sh reads expires: from the test.fixme( line.
+    // prettier-ignore
     test.fixme(true, "The workbench create-gate bug this covered is fixed (web/app/lib/providerGate.ts reads the server's pool availability), but this journey has not been re-run against a live stack. Un-skip after running it. expires:2027-02-01");
 
     const tenant = await signupTenant(request);
