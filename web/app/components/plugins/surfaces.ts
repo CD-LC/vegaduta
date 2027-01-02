@@ -5,9 +5,10 @@
 // desktop agent existed in the repo and were mentioned nowhere.
 //
 // NO FICTION. Each status below is what the repo records on 2026-09-19:
-//   - vscode / jetbrains / chrome: served by the catalog; NONE is on its public
-//     store (clients/PUBLISHING.md status table). PlatformLedger's do-not-claim
-//     list forbids presenting the Chrome extension "as on the Web Store".
+//   - vscode / jetbrains: served by the catalog AND listed on their public
+//     stores (listings checked 2026-12-29). The catalog build can be older.
+//   - chrome: served by the catalog; not on the Web Store. PlatformLedger's
+//     do-not-claim list forbids presenting it "as on the Web Store".
 //   - Android Studio is NOT named: PUBLISHING.md section 7 says not to claim it
 //     until `verifyPlugin` has been run against it, and it has not been.
 //   - edge: the same package as Chrome, never submitted to Edge Add-ons.
@@ -42,6 +43,8 @@ export type Surface = {
   where: string;
   /** In-site link for `where`, when there is one. */
   href?: string;
+  /** Public store listings. Only add one after opening the listing. */
+  stores?: { name: string; url: string }[];
 };
 
 export const STATUS_LABEL: Record<SurfaceStatus, string> = {
@@ -67,7 +70,14 @@ export const SURFACES: Surface[] = [
     name: "VS Code",
     does: "Chat with your agents, run workflows, explain, fix and refactor selected code, and a coding agent that asks before every edit and command.",
     status: "available",
-    where: "Download on this page and install it from the file. It is not on the VS Code Marketplace yet.",
+    where: "Install it from the VS Code Marketplace or Open VSX. A build downloaded from this page can be older.",
+    stores: [
+      {
+        name: "VS Code Marketplace",
+        url: "https://marketplace.visualstudio.com/items?itemName=vegaduta.vegaduta-vscode",
+      },
+      { name: "Open VSX", url: "https://open-vsx.org/extension/vegaduta/vegaduta-vscode" },
+    ],
   },
   {
     id: "jetbrains",
@@ -75,7 +85,8 @@ export const SURFACES: Surface[] = [
     name: "JetBrains IDEs",
     does: "The same chat, workflow runs and code actions in IntelliJ IDEA, PyCharm, WebStorm, GoLand and the other IntelliJ-based IDEs, with inline completions.",
     status: "available",
-    where: "Download on this page and install it from disk. It is not on the JetBrains Marketplace yet.",
+    where: "Install it from the JetBrains Marketplace. A build downloaded from this page can be older.",
+    stores: [{ name: "JetBrains Marketplace", url: "https://plugins.jetbrains.com/plugin/33539-vegaduta" }],
   },
   {
     id: "eclipse",
@@ -146,7 +157,7 @@ export const SURFACES: Surface[] = [
 ];
 
 export function surfacesByGroup(
-  surfaces: Surface[] = SURFACES,
+  surfaces: Surface[] = SURFACES
 ): Array<{ group: SurfaceGroup; label: string; items: Surface[] }> {
   return GROUP_ORDER.map((group) => ({
     group,
@@ -165,13 +176,13 @@ export function surfacesByGroup(
  */
 export function applyCatalog(
   surfaces: Surface[],
-  catalog: { plugins: Array<{ id: string; artifact: unknown | null }> } | null,
+  catalog: { plugins: Array<{ id: string; artifact: unknown | null }> } | null
 ): Surface[] {
   if (!catalog) return surfaces;
   const unpublished = new Set(catalog.plugins.filter((p) => !p.artifact).map((p) => p.id));
   return surfaces.map((s) =>
-    s.status === "available" && unpublished.has(s.id)
+    s.status === "available" && !s.stores && unpublished.has(s.id)
       ? { ...s, status: "preview" as const, where: "Built, but no build is published to the download catalog yet." }
-      : s,
+      : s
   );
 }

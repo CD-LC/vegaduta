@@ -96,7 +96,10 @@ export default function WorkflowTemplatesPage() {
             <Link href="/workflows" className="font-medium text-primary underline-offset-4 hover:underline">
               {t("workflowsPageLinkText")}
             </Link>{" "}
-            {t("introSuffix")}
+            {t("introSuffix")}{" "}
+            <Link href="/use-cases" className="font-medium text-primary underline-offset-4 hover:underline">
+              {t("useCasesLinkText")}
+            </Link>
           </>
         }
       />

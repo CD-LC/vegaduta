@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { isServedHref } from "../../lib/siteMode";
 import { FileText as DocumentTextIcon, ExternalLink as ArrowTopRightOnSquareIcon } from "lucide-react";
 import type { TenantInvoiceSummary } from "../../lib/api";
 import PaginationControls from "../../components/PaginationControls";
@@ -58,9 +59,11 @@ export default function InvoicesCard({
           className="mt-3 py-8"
           action={
             <div className="flex flex-wrap items-center justify-center gap-3">
-              <Button asChild size="sm" variant="outline">
-                <Link href="/features">{x("comparePlans")}</Link>
-              </Button>
+              {isServedHref("/features") && (
+                <Button asChild size="sm" variant="outline">
+                  <Link href="/features">{x("comparePlans")}</Link>
+                </Button>
+              )}
               <Link href="/help#admin" className="text-sm font-medium text-primary underline-offset-4 hover:underline">
                 {x("learnBilling")}
               </Link>

@@ -2,12 +2,32 @@
 // Split from tour.test.tsx; shared mocks and fixtures live in ./tourTestSupport.
 
 import { ADMIN_WALK, headingOf, push, renderTour, setTour, walk } from "./tourTestSupport";
-import { describe, expect, it } from "vitest";
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { describe, expect, it, vi } from "vitest";
+import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { TOUR_STEPS } from "../TourProvider";
 import AgentsGuide from "../agents/AgentsGuide";
 
 describe("tour integration (real provider)", () => {
+  it("offers itself to a signed-in visitor but never to a signed-out one", () => {
+    vi.useFakeTimers();
+    try {
+      const rail = <span data-tour="nav-rail" />;
+      const arm = (username?: null) => {
+        render(rail);
+        renderTour({ username });
+        void act(() => void vi.advanceTimersByTime(90_000));
+        const status = screen.getByTestId("status").textContent;
+        cleanup();
+        localStorage.clear();
+        return status;
+      };
+      expect(arm()).toBe("welcome");
+      expect(arm(null)).toBe("idle");
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it("hands a tenant-admin the admin walk and a member their own", () => {
     renderTour();
     fireEvent.click(screen.getByTestId("start"));
