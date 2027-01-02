@@ -8,6 +8,10 @@ Release notes on GitHub are generated from the section for each version.
 
 ## [Unreleased]
 
+### Fixed
+
+- Picking a quick-start or gallery agent template now fills in the agent's name, so "Save draft" works at once.
+
   (only the agent's own system prompt, procedures, custom instructions and tools - no standing directives,
   12 skills in 1,800 characters (`app.chat.local-model.skills-*`); everything else is one `search_tools` or
   150 ms per result on a local model; the regex layer still runs on it, and anything with prose goes to

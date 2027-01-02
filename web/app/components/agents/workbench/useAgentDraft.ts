@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { AGENT_TEMPLATES } from "../../agentTemplates";
+import { useTranslations } from "../../../lib/i18n";
+import { AGENT_TEMPLATES, templateNameKey } from "../../agentTemplates";
 import { consumeTryDraftForWorkbench } from "../../try/draftHandoff";
 import { findStarterTemplate, type StarterTemplate } from "../starterTemplates";
 import { useAgentDraftState } from "./state/useAgentDraftState";
@@ -9,6 +10,7 @@ import type { WorkbenchProps } from "./types";
 
 export function useAgentDraft(p: WorkbenchProps) {
   const { providers, selectedAgentId, initialTemplateKey } = p;
+  const tTemplates = useTranslations("agentTemplates");
 
   // ---- Draft (new agent) form state ------------------------------------
   // One reducer (state/agentDraftReducer.ts) owns the creation form: fields,
@@ -100,6 +102,8 @@ export function useAgentDraft(p: WorkbenchProps) {
     setSystemPrompt(template.systemPrompt);
     setKnowledgeBaseEnabled(!!template.suggestKnowledgeBase);
     setActiveTemplateKey(template.key);
+    // Same name rule as a starter below: "pick, Save draft" must work, and a typed name is kept.
+    setName((current) => (current.trim() ? current : tTemplates(templateNameKey(template.key))));
   }
 
   // Starter equivalent: also pre-fills the name (the sandbox's default agent
