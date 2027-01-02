@@ -376,7 +376,7 @@ function InvoicesPanel() {
             e.preventDefault();
             setApplied(tenantId.trim());
           }}
-          className="flex items-center gap-2"
+          className="flex flex-wrap items-center gap-2"
         >
           <Input
             aria-label={tHC("s6")}
