@@ -50,6 +50,23 @@ describe("AgentWorkbench (split shell)", () => {
     expect(onSelect).not.toHaveBeenCalled();
   });
 
+  it("names the draft when a quick-start template is picked, so it can be saved at once", async () => {
+    render(
+      <AgentWorkbench
+        agents={[]}
+        providers={[provider]}
+        collections={[]}
+        selectedAgentId={null}
+        onSelect={vi.fn()}
+        onChanged={vi.fn()}
+        startInDraft
+        agentsLoaded
+      />
+    );
+    fireEvent.click(await screen.findByRole("button", { name: "Explain It Simply" }));
+    await waitFor(() => expect(screen.getByDisplayValue("Explain It Simply")).toBeTruthy());
+  });
+
   it("auto-selects the most recently saved agent when the page hands no selection over", async () => {
     // GET /api/agents has no documented order - "most recent" is by
     // updatedAt/createdAt, not list position, so the older row sits last
