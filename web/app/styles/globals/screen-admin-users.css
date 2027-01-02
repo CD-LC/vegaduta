@@ -49,6 +49,7 @@
 
 .ax-mnt-head-actions {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 9px;
 }

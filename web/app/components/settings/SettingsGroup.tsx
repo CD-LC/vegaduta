@@ -69,7 +69,7 @@ export default function SettingsGroup({
       <h3 id={headingId} className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">
         {groupLabel(group)}
       </h3>
-      <div className="grid gap-3 lg:grid-cols-2">
+      <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
         {entries.map((entry) => (
           <SettingField
             key={entry.key}
