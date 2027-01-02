@@ -58,7 +58,7 @@ export function StudioSiteHeader({ signupHref }: { signupHref: string }) {
       <nav aria-label="Site" className="flex items-center gap-1 text-sm">
         <Link
           href="/"
-          className="inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+          className="hidden items-center gap-1.5 rounded-lg px-3 py-1.5 sm:inline-flex text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
         >
           <Home aria-hidden="true" className="h-4 w-4 shrink-0" /> Home
         </Link>

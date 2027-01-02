@@ -296,6 +296,8 @@ function renderTour(
     isPlatformAdmin?: boolean;
     tenantSettings?: Record<string, unknown> | null;
     omit?: string[];
+    /** null = the signed-out context /help renders under. */
+    username?: null;
   } = {}
 ) {
   const { isAdmin = true, isPlatformAdmin = false, omit = [] } = opts;
@@ -304,7 +306,7 @@ function renderTour(
     // createContext(null) on the auth side, so the cast is the honest way to
     // hand it the two fields TourProvider reads. useContext, not useAuth():
     // the provider is mounted above the public/authenticated split.
-    <AuthContext.Provider value={{ isAdmin, isPlatformAdmin } as unknown as null}>
+    <AuthContext.Provider value={{ isAdmin, isPlatformAdmin, username: opts.username } as unknown as null}>
       <TourProvider>
         <FakeShell omit={omit} />
         <Harness />

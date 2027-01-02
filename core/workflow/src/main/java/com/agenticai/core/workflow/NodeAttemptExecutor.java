@@ -1,6 +1,7 @@
 package com.agenticai.core.workflow;
 
 import com.agenticai.core.agents.dto.ChatInlineAttachment;
+import com.agenticai.core.approval.ApprovalReplayGrant;
 import com.agenticai.core.omnichannel.trigger.InboundTriggerContext;
 import com.agenticai.core.security.TenantScope;
 import com.agenticai.core.security.concurrent.TenantAwareExecutors;
@@ -183,6 +184,9 @@ final class NodeAttemptExecutor {
         }
         Optional<InboundTriggerContext> triggerSnapshot = WorkflowTriggerContextHolder.current();
         TenantScope tenantScope = TenantScope.capture();
+        // An approved step resumes under a thread-local grant; it has to move to the worker, or the
+        // gate there records a new request and the run can never finish.
+        String approvalGrant = ApprovalReplayGrant.take();
         Future<WorkflowNodeExecutor.NodeExecutionResult> future =
                 ATTEMPT_POOL.submit(
                         () ->
@@ -190,6 +194,9 @@ final class NodeAttemptExecutor {
                                         () -> {
                                             triggerSnapshot.ifPresent(
                                                     WorkflowTriggerContextHolder::set);
+                                            if (approvalGrant != null) {
+                                                ApprovalReplayGrant.grant(approvalGrant);
+                                            }
                                             try {
                                                 return runBound(
                                                         definition,
@@ -203,6 +210,7 @@ final class NodeAttemptExecutor {
                                                         sink);
                                             } finally {
                                                 WorkflowTriggerContextHolder.clear();
+                                                ApprovalReplayGrant.clear();
                                             }
                                         }));
         try {

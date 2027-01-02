@@ -47,3 +47,8 @@ export const COMMERCIAL_ROUTE_PREFIXES = [
 export function isCommercialRoute(pathname: string): boolean {
   return COMMERCIAL_ROUTE_PREFIXES.some((p) => pathname === p || pathname.startsWith(`${p}/`));
 }
+
+/** False for a link that proxy.js would bounce to "/" in oss mode: render nothing instead. Tolerates ?query and #hash. */
+export function isServedHref(href: string): boolean {
+  return !isOssSite() || !isCommercialRoute(href.split(/[?#]/)[0]);
+}

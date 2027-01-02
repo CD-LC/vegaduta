@@ -260,7 +260,7 @@
     "newToVegaduta": "¿Nuevo en VegaDūta?",
     "startFree": "Comienza gratis",
     "tryWithoutAccount": "o pruébalo sin una cuenta",
-    "trustLine": "Inicio de sesión seguro · tus datos permanecen en tu espacio de trabajo y región",
+    "trustLine": "Inicio de sesión seguro · tus datos están aislados de otros espacios de trabajo",
     "local": {
       "signin": {
         "forgotPassword": "Forgot password?",
@@ -4896,7 +4896,7 @@
     "security_verified_title": "Cuentas verificadas",
     "security_verified_body": "Se requiere verificación por email antes de acceder al panel de control.",
     "security_data_title": "Tus datos, tuyos",
-    "security_data_body": "Exportación y borrado total de datos bajo petición — tú mantienes el control de tu información.",
+    "security_data_body": "Exportación y borrado de datos bajo petición — tú mantienes el control de tu información.",
     "security_transport_title": "Transporte cifrado",
     "security_transport_body": "Servido completamente por HTTPS a través de la red global de Cloudflare.",
     "closing_badge": "Tu propia IA agéntica",
@@ -5966,7 +5966,7 @@
     "atlas_sales_where": "Consola → Flujos de trabajo → Prospecto CRM · Correo masivo · Programaciones.",
     "atlas_searchLabel": "Buscar capacidades",
     "atlas_searchPlaceholder": "Buscar: WhatsApp, guardrails, plugins, aprendizaje…",
-    "atlas_security_body": "Inicio de sesión con Keycloak (OIDC, PKCE), claves de proveedor y secretos de canal cifrados con AES, esquema de base de datos aislado por espacio de trabajo, exportación completa y borrado bajo solicitud.",
+    "atlas_security_body": "Inicio de sesión con Keycloak (OIDC, PKCE), claves de proveedor y secretos de canal cifrados con AES, esquema de base de datos aislado por espacio de trabajo, exportación y borrado bajo solicitud.",
     "atlas_security_title": "Seguridad por defecto",
     "atlas_security_where": "En cada cuenta, desde el primer minuto.",
     "atlas_selftools_body": "¿No hay integración para lo que necesitas? Lee el código, crea una nueva herramienta, la prueba en un entorno aislado y la utiliza, todo sujeto a aprobación previa.",
@@ -6745,7 +6745,8 @@
     "noAgentNeeded": "No requiere agentes",
     "noMatches": "Ninguna plantilla coincide con la búsqueda. Prueba con otra palabra o borra el filtro de categoría.",
     "searchPlaceholder": "Buscar plantillas",
-    "stepsCount": "{count} pasos"
+    "stepsCount": "{count} pasos",
+    "useCasesLinkText": "O instala un caso de uso listo para ejecutar con datos de ejemplo."
   },
   "workflowTemplates": {
     "categoryEcommerceRetail": "E-commerce y minoristas",
@@ -36186,5 +36187,23 @@
     "unpin": "Unpin",
     "pinned": "Pinned",
     "event_UNPINNED": "Unpinned"
+  },
+  "useCases": {
+    "eyebrow": "Casos de uso",
+    "title": "Casos de uso listos para ejecutar",
+    "subtitle": "Instala uno y ejecútalo con datos de ejemplo. No se envía, paga ni ejecuta nada: los resultados esperan tu revisión.",
+    "loading": "Cargando casos de uso",
+    "install": "Instalar",
+    "installing": "Instalando",
+    "installed": "Instalado en tu espacio de trabajo.",
+    "openWorkflow": "Abrir el flujo de trabajo",
+    "sampleLabel": "Datos de ejemplo",
+    "run": "Ejecutar con este ejemplo",
+    "running": "Iniciando",
+    "viewRun": "Seguir la ejecución",
+    "approvals": "Abrir aprobaciones",
+    "errLoad": "No se pudieron cargar los casos de uso.",
+    "errAction": "No ha funcionado. Inténtalo de nuevo.",
+    "listedAs": "Volver a las plantillas de flujo de trabajo"
   }
 }
