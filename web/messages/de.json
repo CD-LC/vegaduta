@@ -260,7 +260,7 @@
     "newToVegaduta": "Neu bei VegaDūta?",
     "startFree": "Kostenlos starten",
     "tryWithoutAccount": "oder ohne Konto ausprobieren",
-    "trustLine": "Sichere Anmeldung · Deine Daten bleiben in deinem Workspace und deiner Region",
+    "trustLine": "Sichere Anmeldung · Deine Daten sind von anderen Workspaces isoliert",
     "local": {
       "signin": {
         "forgotPassword": "Forgot password?",
@@ -5996,7 +5996,7 @@
     "atlas_sales_where": "Konsole → Workflows → CRM-Lead · Massen-E-Mail · Zeitpläne.",
     "atlas_searchLabel": "Funktionen durchsuchen",
     "atlas_searchPlaceholder": "Suchen: WhatsApp, Guardrails, Plugins, Lernen…",
-    "atlas_security_body": "Keycloak-Login (OIDC, PKCE), AES-verschlüsselte Provider-Keys und Kanal-Secrets, isolierte Datenbankschemata pro Workspace sowie vollständiger Datenexport und -löschung auf Anfrage.",
+    "atlas_security_body": "Keycloak-Login (OIDC, PKCE), AES-verschlüsselte Provider-Keys und Kanal-Secrets, isolierte Datenbankschemata pro Workspace sowie Datenexport und -löschung auf Anfrage.",
     "atlas_security_title": "Sicherheit ab Werk",
     "atlas_security_where": "Für jedes Konto, von der ersten Minute an.",
     "atlas_selftools_body": "Keine passende Integration vorhanden? Er liest den Code, schreibt ein neues Tool, testet es in einer Sandbox und wendet es an – geschützt durch ein Freigabe-Gate.",

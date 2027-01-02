@@ -48,6 +48,14 @@ describe("proxy() apex -> app host canonicalisation", () => {
     }
   });
 
+  it("serves the sitemap's /help page on the apex host instead of redirecting it", async () => {
+    for (const path of ["/help", "/hi/help"]) {
+      const res = await proxy(fakeRequest(`https://vegaduta.ai${path}`));
+      expect(res.status, path).not.toBe(308);
+      expect(res.headers.get("location"), path).toBeNull();
+    }
+  });
+
   it("preserves the query string on the redirect", async () => {
     const res = await proxy(fakeRequest("https://vegaduta.ai/tools?atlassian=connected"));
     expect(res.status).toBe(308);
