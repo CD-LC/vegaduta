@@ -24,7 +24,7 @@ on:
       specs:
         description: Playwright spec files or --grep arguments
         required: false
-        default: "tests/landing.spec.ts tests/legal.spec.ts tests/signup.spec.ts tests/accessibility-smoke.spec.ts"
+        default: "tests/landing.spec.ts tests/legal.spec.ts tests/signup.spec.ts tests/accessibility-smoke.spec.ts tests/bundles-connect-chat.spec.ts"
 
 permissions:
   contents: read
@@ -42,8 +42,10 @@ jobs:
       E2E_BASE_URL: http://localhost:3000
       # The CI overlay's mock provider echoes the message; tests/bundles-connect-chat.spec.ts asserts it.
       E2E_MOCK_PROVIDER: "1"
+      # Signup refuses disposable domains (the helper's default, mailinator.com); this stack sends no mail.
+      E2E_EMAIL_DOMAIN: example.com
       COMPOSE_PROFILES: ${{ github.event.inputs.profiles }}
-      DEFAULT_SPECS: "tests/landing.spec.ts tests/legal.spec.ts tests/signup.spec.ts tests/accessibility-smoke.spec.ts"
+      DEFAULT_SPECS: "tests/landing.spec.ts tests/legal.spec.ts tests/signup.spec.ts tests/accessibility-smoke.spec.ts tests/bundles-connect-chat.spec.ts"
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
