@@ -104,7 +104,7 @@
      Product-owner feedback (2026-07-26): the console's nav menu items were
      drifting from this colour because they read --primary, which here
      resolves to --accent-500 - the tenant's customizable AXON accent (default
-     indigo, but changeable via ThemePicker/WeatherThemeEngine to emerald/
+     indigo, but changeable via ThemePicker to emerald/
      rose/amber/sky/slate) - a totally different token chain from the landing
      page's hardcoded violet below. AppShell's active-nav-item styling now
      points at this token instead so it stays visually locked to the landing

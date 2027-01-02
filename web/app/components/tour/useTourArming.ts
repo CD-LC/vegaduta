@@ -23,6 +23,8 @@ import {
 } from "./storage";
 
 export interface TourArmingDeps {
+  /** Signed-out visitor on a public page that draws the console shell: nothing auto-opens. */
+  signedOut: boolean;
   statusRef: MutableRefObject<TourStatus>;
   courtOpenRef: MutableRefObject<boolean>;
   courtRunRef: MutableRefObject<boolean>;
@@ -46,6 +48,7 @@ export interface TourArmingDeps {
  */
 export function useTourArming(deps: TourArmingDeps) {
   const {
+    signedOut,
     statusRef,
     courtOpenRef,
     courtRunRef,
@@ -74,6 +77,7 @@ export function useTourArming(deps: TourArmingDeps) {
   // moment, under the same "nav rail exists" condition as the welcome it
   // stands in for. Nothing auto-fires anywhere it did not before.
   useEffect(() => {
+    if (signedOut) return undefined;
     const seen = readStored(userScoped(STORAGE_KEY));
     // A decided visitor gets, at most, the catch-up (see SECURITY_STEP_ID),
     // armed on the same trigger and the same gates as the first-run welcome.
@@ -193,6 +197,7 @@ export function useTourArming(deps: TourArmingDeps) {
       window.clearTimeout(timer);
     };
   }, [
+    signedOut,
     canCommitSelection,
     resolveSteps,
     isTargetPresent,
