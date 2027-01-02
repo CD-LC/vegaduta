@@ -200,6 +200,8 @@ export default function AuthProvider({
       return (
         <AuthContext.Provider
           value={{
+            // Keycloak has not answered yet: "no username" does not mean signed out.
+            sessionPending: true,
             username: null,
             firstName: null,
             roles: [],

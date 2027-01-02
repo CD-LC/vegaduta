@@ -12,6 +12,7 @@ import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
+import com.agenticai.core.approval.ApprovalReplayGrant;
 import com.agenticai.core.security.TenantContext;
 import com.agenticai.core.security.TenantLimitExceededException;
 import com.agenticai.core.workflow.dto.WorkflowNodeDto;
@@ -131,6 +132,33 @@ class RetryAndTimeoutEnforcementTest {
                         any()))
                 .thenAnswer(answer);
         return executor;
+    }
+
+    @Test
+    void approvalGrantReachesTheStepWorkerAndIsSpentThere() throws Exception {
+        AtomicBoolean consumed = new AtomicBoolean();
+        NodeAttemptExecutor attempts =
+                new NodeAttemptExecutor(
+                        executorAnswering(
+                                inv -> {
+                                    consumed.set(
+                                            ApprovalReplayGrant.consume("workflow.node.approval"));
+                                    return ok();
+                                }),
+                        null);
+        ApprovalReplayGrant.grant("workflow.node.approval");
+
+        attempts.execute(
+                definition(30, 0),
+                UUID.randomUUID().toString(),
+                node("a", "approval", Map.of()),
+                "in",
+                null,
+                List.of(),
+                null);
+
+        assertTrue(consumed.get(), "the step worker must see the approval");
+        assertFalse(ApprovalReplayGrant.consume("workflow.node.approval"), "single use");
     }
 
     @Test

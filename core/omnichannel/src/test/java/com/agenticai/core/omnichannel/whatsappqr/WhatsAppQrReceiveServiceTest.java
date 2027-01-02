@@ -10,6 +10,7 @@ import static org.mockito.Mockito.atLeastOnce;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.timeout;
+import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -18,6 +19,7 @@ import com.agenticai.core.tenancy.TenantResolutionService;
 import com.agenticai.core.tenancy.TenantResolutionService.AccountTenant;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import java.sql.SQLException;
 import java.util.List;
 import java.util.Optional;
 import java.util.function.BooleanSupplier;
@@ -188,6 +190,36 @@ class WhatsAppQrReceiveServiceTest {
 
         verify(client, timeout(5000).atLeastOnce()).receive(eq(KEY), anyInt());
         receive.stopReceiving(KEY);
+        assertThat(receive.problem(KEY)).isNull();
+    }
+
+    @Test
+    void aTenantSchemaWithoutTheTableStopsTheLoopAndExplainsWhy() throws Exception {
+        when(connections.findBySessionKey(KEY))
+                .thenThrow(
+                        new IllegalStateException(
+                                "JDBC exception", new SQLException("no table", "42P01")));
+
+        receive.ensureReceiving(KEY, "gone");
+
+        await(() -> receive.problem(KEY) != null);
+        assertThat(receive.problem(KEY)).isEqualTo(WhatsAppQrReceiveService.MISSING_TABLE);
+        // The first retry of an ordinary failure comes after 2s; a stopped loop never retries.
+        Thread.sleep(2500);
+        verify(connections, times(1)).findBySessionKey(KEY);
+        verify(client, never()).receive(anyString(), anyInt());
+    }
+
+    @Test
+    void otherDatabaseErrorsAreStillRetried() throws Exception {
+        when(connections.findBySessionKey(KEY))
+                .thenThrow(
+                        new IllegalStateException(
+                                "JDBC exception", new SQLException("db down", "57P01")));
+
+        receive.ensureReceiving(KEY, "acme");
+
+        verify(connections, timeout(6000).atLeast(2)).findBySessionKey(KEY);
         assertThat(receive.problem(KEY)).isNull();
     }
 

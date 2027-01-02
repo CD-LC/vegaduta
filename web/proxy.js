@@ -378,6 +378,9 @@ function route(request, csp) {
       barePathname !== "/" &&
       !isAuthCallback &&
       !FILE_LIKE_PATH.test(barePathname) &&
+      // The public help page: listed in sitemap.xml and canonical on this host.
+      // Exact path only; /help/docs stays a console route.
+      barePathname !== "/help" &&
       !matchesPublicRoute(barePathname)
     ) {
       const target = request.nextUrl.clone();
