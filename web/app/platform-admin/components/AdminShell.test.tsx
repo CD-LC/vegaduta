@@ -102,3 +102,16 @@ describe("AdminShell on a shared install", () => {
     );
   });
 });
+
+describe("AdminShell sidebar", () => {
+  // An unscoped ltr:/rtl: translate outranks lg:translate-x-0 and hides the rail on desktop.
+  it("moves off screen only below the desktop breakpoint", async () => {
+    await renderShell();
+
+    const classes = screen.getByRole("navigation").className.split(/\s+/);
+    expect(classes.filter((c) => /-translate-x-full|:translate-x-full/.test(c))).toEqual([
+      "max-lg:ltr:-translate-x-full",
+      "max-lg:rtl:translate-x-full",
+    ]);
+  });
+});
