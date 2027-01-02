@@ -25,18 +25,21 @@ Endpoints implement just enough of the OpenAI API surface for:
     "no trailing /v1 in baseUrl" convention this stub's callers already
     follow).
 
-Deliberately NOT implemented: SSE streaming (stream=true just returns the
-same non-streaming JSON body - a real streaming client would misparse
-this). B9-PR1's own acceptance criteria never exercises chat completions at
-all (only GET /api/agents against seeded data) - streaming is explicitly
-B9-PR2's job per that PR prompt's own text ("if the stub lacks streaming,
-extend it there, in deploy/, not here"). Do not add streaming support in
-this PR; extend here only from B9-PR2.
+Streaming (stream=true) IS implemented (added in the B9-PR2 pass, exactly
+as this docstring anticipated): agent chat/playground turns go through
+Spring AI OpenAiChatModel#internalStream, which POSTs stream=true and
+parses text/event-stream `data:` chunks - answering that request with the
+plain JSON body below made every choice deserialize with message()==null
+and the turn died on an NPE inside OpenAiChatModel. The stream shape
+mirrors OpenAI's: one role chunk, one content chunk, one finish_reason
+chunk, then `data: [DONE]`.
 """
+import json
 import time
 import uuid
 
 from fastapi import FastAPI, Request
+from fastapi.responses import StreamingResponse
 
 app = FastAPI(title="mock-provider", version="0.1.0")
 
@@ -63,7 +66,7 @@ def list_models() -> dict:
 
 
 @app.post("/v1/chat/completions")
-async def chat_completions(request: Request) -> dict:
+async def chat_completions(request: Request):
     body = await request.json()
     model = body.get("model", MODEL_ID)
     messages = body.get("messages", [])
@@ -77,11 +80,34 @@ async def chat_completions(request: Request) -> dict:
     # not "the model said something specific." Echoes the last user message
     # back so a caller CAN assert something request-specific if it wants to.
     reply = f"mock-provider received: {last_user_message[:200]}" if last_user_message else "mock-provider: no user message"
+    completion_id = f"chatcmpl-mock-{uuid.uuid4().hex[:24]}"
+    created = int(time.time())
+
+    if body.get("stream"):
+        # OpenAI SSE chat-completion stream: role chunk, content chunk,
+        # finish_reason chunk, [DONE]. Spring AI's OpenAiApi parses each
+        # `data:` line as a ChatCompletionChunk.
+        def chunk(delta: dict, finish_reason) -> str:
+            return "data: " + json.dumps({
+                "id": completion_id,
+                "object": "chat.completion.chunk",
+                "created": created,
+                "model": model,
+                "choices": [{"index": 0, "delta": delta, "finish_reason": finish_reason}],
+            }) + "\n\n"
+
+        async def event_stream():
+            yield chunk({"role": "assistant", "content": ""}, None)
+            yield chunk({"content": reply}, None)
+            yield chunk({}, "stop")
+            yield "data: [DONE]\n\n"
+
+        return StreamingResponse(event_stream(), media_type="text/event-stream")
 
     return {
-        "id": f"chatcmpl-mock-{uuid.uuid4().hex[:24]}",
+        "id": completion_id,
         "object": "chat.completion",
-        "created": int(time.time()),
+        "created": created,
         "model": model,
         "choices": [
             {
